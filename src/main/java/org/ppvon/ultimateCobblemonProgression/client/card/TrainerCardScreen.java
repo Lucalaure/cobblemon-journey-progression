@@ -88,7 +88,6 @@ public class TrainerCardScreen extends Screen implements UiSweepable {
     Minecraft minecraft() { return minecraft; }
 
     private List<Tab> tabs() {
-        if (!data.regionMode()) return List.of(Tab.PROFILE, Tab.WILD);
         return data.wildTrainers().isEmpty()
                 ? List.of(Tab.PROFILE, Tab.ROAD, Tab.REGIONS, Tab.WILD)
                 : List.of(Tab.values());

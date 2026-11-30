@@ -22,7 +22,6 @@ Cobblemon is a great sandbox, but out of the box there's no journey: from your f
 ## Documentation
 
 - **[How CJP Works](docs/how-it-works.md)**: the full guide to regions, gyms, the Trainer Card, tiers, rarity, spawning, wild levels, the level cap, configuration, datapacks and commands.
-- **[Species by Tier and Rarity](docs/species-by-tier.md)**: every naturally spawning Pokémon, its tier, and how rare Cobblemon makes it.
 - **[Changelog](CHANGELOG.md)**
 - **[Roadmap](docs/roadmap.md)**: planned features.
 
@@ -36,11 +35,11 @@ Required:
 - **[Fabric API](https://modrinth.com/mod/fabric-api)**
 - **[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)**
 - **[Cardinal Components API](https://modrinth.com/mod/cardinal-components-api)**
-
-For the region journey (gyms and the built-in Kanto, Sinnoh and Galar leagues), also install:
-
 - **[Radical Cobblemon Trainers](https://modrinth.com/mod/rctmod)** (RCT): the trainers, their teams and their battles. It needs [RCT API](https://modrinth.com/mod/rctapi), [Architectury API](https://modrinth.com/mod/architectury-api) and [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port).
-- **[CobbleFurnies](https://modrinth.com/mod/cobblefurnies)**: furniture used inside the gym buildings. It needs [Athena](https://modrinth.com/mod/athena-ctm).
+
+Recommended:
+
+- **[CobbleFurnies](https://modrinth.com/mod/cobblefurnies)**: furniture used inside the gym buildings, which only generate in villages when it's installed. It needs [Athena](https://modrinth.com/mod/athena-ctm).
 
 Optional:
 
@@ -50,8 +49,6 @@ Optional:
 - **[Mod Menu](https://modrinth.com/mod/modmenu)**: an in-game settings screen.
 
 Don't install [Radical Gyms & Structures](https://modrinth.com/datapack/radical-gyms-cobblemon) alongside CJP: CJP already ships its gym buildings, and RGS would add more of them outside villages.
-
-Without RCT, CJP still works, using its original trainer-level ladder (see [Classic mode](#classic-mode-trainer-levels)).
 
 ---
 
@@ -113,52 +110,34 @@ Your Trainer Card is where your journey lives:
 
 ### The built-in leagues
 
-With RCT installed, CJP turns on a built-in datapack, **CJP Kanto, Sinnoh & Galar Leagues**, with each league's 10 tiers, gym leaders, Elite Four (or Champion Cup) and Champion, plus every other region as an optional extra region. It's an ordinary datapack, so you can turn it off, or override it with your own region data. See [Region mode](docs/how-it-works.md#9-region-mode).
+CJP turns on a built-in datapack, **CJP Kanto, Sinnoh & Galar Leagues**, with each league's 10 tiers, gym leaders, Elite Four (or Champion Cup) and Champion, plus every other region as an optional extra region. It's an ordinary datapack, so you can override it with your own region data, or turn it off and bring your own regions instead. Without any region data, CJP does nothing. See [Regions and leagues in detail](docs/how-it-works.md#8-regions-and-leagues-in-detail).
 
 ---
 
 ## What changes for wild Pokémon
 
-Whether you follow regions or the classic ladder, your progress controls:
+Your progress in each region controls:
 
-- **Which species can spawn** for you: Pokémon above your tier (or from regions you haven't reached) are blocked. Fishing follows the same rules.
+- **Which species can spawn** for you: Pokémon above your tier in their region, or from regions you haven't reached, are blocked. Fishing follows the same rules.
 - **How strong wild Pokémon are**: levels are rerolled based on the Pokémon's tier and yours.
-- **Which region's Pokémon you meet most**: in region mode, the region you're working through is favored over the ones you've finished (see [spawn pools](docs/how-it-works.md#wild-pokémon-in-a-new-region-spawn-pools)). Otherwise, unlocking a tier only adds Pokémon.
+- **Which region's Pokémon you meet most**: the region you're working through is favored over the ones you've finished (see [spawn pools](docs/how-it-works.md#wild-pokémon-in-a-new-region-spawn-pools)).
 
 **Rarity is still Cobblemon's.** Whether a Pokémon is common or ultra-rare comes from Cobblemon's spawn data, and CJP doesn't change those odds. Tiers measure strength, not rarity, so a Pokémon can be low-tier and ultra-rare (Dratini) or high-tier and common (Slaking). See [Rarity](docs/how-it-works.md#3-rarity-whats-rare-and-whats-not).
-
----
-
-## Classic mode: trainer levels
-
-Without region data (for example without RCT, or with the built-in leagues turned off), CJP gives every player a **Trainer Level** from 1 to 7. Each level is a tier, and you level up automatically by seeing and catching enough different species in your Pokédex. Your Pokémon can't gain XP past your tier's level cap.
-
-| Tier | Base Stat Total | Level cap | To reach it (seen / caught) |
-|------|-----------------|-----------|------|
-| 1 | 175 – 305 | 15 | start |
-| 2 | 306 – 354 | 27 | 30 / 10 |
-| 3 | 355 – 440 | 40 | 80 / 20 |
-| 4 | 441 – 475 | 54 | 140 / 35 |
-| 5 | 476 – 500 | 69 | 210 / 55 |
-| 6 | 501 – 570 | 85 | 290 / 80 |
-| 7 | 571 and up | 100 | 380 / 110 |
-
-The default tiers also cover species from Myths and Legends, Complete Cobblemon Collection, Mega Showdown and MysticMons, but CJP doesn't require them. Tiers are datapack-driven, so you can replace them: see [Custom tiers](docs/how-it-works.md#7-custom-tiers-datapacks).
 
 ---
 
 ## Commands
 
 ```
-/trainerlevel get                          your progress (everyone)
+/trainerlevel get                          your progress in every region (everyone)
 /trainerlevel card                         a new Trainer Card, if you lost yours (everyone)
 /trainerlevel region next <region>         travel to your next region, once yours is complete (everyone)
 /trainerlevel region choose <region>       pick your extra starting region (everyone)
 /trainerlevel region reset <player>        clear a player's extra region choice (op level 2)
 /trainerlevel difficulty [normal|hard]     show or change your gym difficulty (everyone)
-/trainerlevel set <player> <level>         classic mode: set a trainer level (op level 2)
-/trainerlevel promote <player>             classic mode: raise a player one level (op level 2)
 ```
+
+Progress comes from advancements, so operators can change it with `/advancement grant` and `/advancement revoke`.
 
 ## Configuration
 
@@ -198,4 +177,4 @@ Requires JDK 21.
 ./gradlew build
 ```
 
-The mod jar is written to `build/libs/`. `scripts/` has the tools that generate the default tiers, region tiers, and the gym buildings from RGS.
+The mod jar is written to `build/libs/`. `scripts/` has the tools that generate the region tiers, the leagues' trainers and advancements, and the gym buildings from RGS.

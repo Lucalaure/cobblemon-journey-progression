@@ -49,7 +49,7 @@ public final class SpawnConfigScreen extends BaseConfigScreen {
         chkBlockUnlistedTrainers = list.add(Checkbox.builder(Component.literal("Block Unlisted Trainers"), this.font)
                 .selected(blockUnlistedTrainers)
                 .tooltip(Tooltip.create(Component.literal(
-                        "Region mode: Radical Cobblemon Trainers' wild trainers that no region lists (like Pokémon Unbound's) never spawn.")))
+                        "Radical Cobblemon Trainers' wild trainers that no region lists (like Pokémon Unbound's) never spawn.")))
                 .build());
 
         // --- Level scaling ---

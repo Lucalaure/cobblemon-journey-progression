@@ -16,7 +16,7 @@ public final class CommonConfigScreen extends BaseConfigScreen {
     private static final int MAX_GYM_PERCENT = 95;
     private static final int GYM_PERCENT_STEP = 5;
 
-    private Checkbox chkLevelCap, chkDex, chkTrainerCard, chkGymTeamLimit, chkCatchWholeTier, chkTwoLeagues, chkRegionStarters;
+    private Checkbox chkTrainerCard, chkGymTeamLimit, chkCatchWholeTier, chkTwoLeagues, chkRegionStarters;
     private CycleButton<Integer> btnStarterLevel;
     private GymChanceSlider sldGymChance;
     private CycleButton<String> btnGymDifficulty, btnTwoLeagueCap, btnGymLegality, btnGymLegalityRule;
@@ -39,10 +39,6 @@ public final class CommonConfigScreen extends BaseConfigScreen {
         CommonConfig c = ConfigLoader.common();
         ConfigList list = addSettingsList();
 
-        chkLevelCap = list.add(Checkbox.builder(Component.literal("Enable Level Cap"), this.font)
-                .selected(c.doLevelCap).build());
-        chkDex = list.add(Checkbox.builder(Component.literal("Enable Dex Progression"), this.font)
-                .selected(c.doDexProgression).build());
         chkTrainerCard = list.add(Checkbox.builder(Component.literal("Give Trainer Card on First Join"), this.font)
                 .selected(c.giveTrainerCard).build());
 
@@ -134,8 +130,6 @@ public final class CommonConfigScreen extends BaseConfigScreen {
     @Override
     protected void applyAndSave() {
         CommonConfig c = ConfigLoader.common();
-        c.doLevelCap = chkLevelCap.selected();
-        c.doDexProgression = chkDex.selected();
         c.giveTrainerCard = chkTrainerCard.selected();
         c.regionStarters = chkRegionStarters.selected();
         c.starterLevel = btnStarterLevel.getValue();

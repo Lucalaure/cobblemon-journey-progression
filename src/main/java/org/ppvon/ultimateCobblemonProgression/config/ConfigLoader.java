@@ -30,8 +30,6 @@ public final class ConfigLoader {
     public static Supplier<Double> PAST_FULL_POOL_WEIGHT;
 
     // ucp-common.json
-    public static Supplier<Boolean> DO_LEVEL_CAP;
-    public static Supplier<Boolean> DO_DEX_PROGRESSION;
     public static Supplier<Double> GYM_VILLAGE_CHANCE;
     public static Supplier<Boolean> GYM_TEAM_LIMIT;
     /** "off", "warn" or "block" (see {@link CommonConfig#gymLegalityCheck}). */
@@ -95,8 +93,6 @@ public final class ConfigLoader {
         PAST_IN_CAP_POOL_WEIGHT = () -> Math.max(0, SPAWN.pastInCapPoolWeight);
         PAST_FULL_POOL_WEIGHT = () -> Math.max(0, SPAWN.pastFullPoolWeight);
 
-        DO_LEVEL_CAP = () -> COMMON.doLevelCap;
-        DO_DEX_PROGRESSION = () -> COMMON.doDexProgression;
         GYM_VILLAGE_CHANCE = () -> COMMON.gymVillageChance;
         GYM_TEAM_LIMIT = () -> COMMON.gymTeamLimit;
         GYM_LEGALITY_CHECK = () -> COMMON.gymLegalityCheck == null ? "off" : COMMON.gymLegalityCheck;

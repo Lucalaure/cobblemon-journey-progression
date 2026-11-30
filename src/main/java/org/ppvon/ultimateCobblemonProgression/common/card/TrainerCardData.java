@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * Everything a Trainer Card shows, worked out on the server and drawn by the client's TrainerCardScreen.
  *
- * @param regionMode false when UCP runs its single trainer-level ladder; then "region" is the ladder
  * @param next       the next trainer to beat, or empty
  * @param hint       a line under the next challenge (how to unlock the next tier, or a reminder)
  * @param regionChoices regions the card asks the player to pick from before showing anything else: where their
@@ -22,13 +21,12 @@ import java.util.List;
  * @param difficultyChangeable whether the player can change it (players choose, rather than the server config)
  * @param choosingDifficulty   whether the card first asks the player to pick a difficulty
  * @param wildTrainers  per open region, the Radical Cobblemon Trainers wild trainers it lists and which the player has
- *                   beaten. Empty without RCT or outside region mode
+ *                   beaten
  * @param otherLeagues  with two leagues in progress, the one the card isn't focused on (at most one). Empty otherwise
  * @param hardAvailable whether the card's region has Hard leaders; without them its leaders are always Normal
  */
 public record TrainerCardData(
         String player,
-        boolean regionMode,
         String regionTitle,
         int tier,
         int maxTier,
@@ -129,7 +127,6 @@ public record TrainerCardData(
 
     private static void write(RegistryFriendlyByteBuf buf, TrainerCardData d) {
         buf.writeUtf(d.player);
-        buf.writeBoolean(d.regionMode);
         buf.writeUtf(d.regionTitle);
         buf.writeVarInt(d.tier);
         buf.writeVarInt(d.maxTier);
@@ -221,7 +218,6 @@ public record TrainerCardData(
 
     private static TrainerCardData read(RegistryFriendlyByteBuf buf) {
         String player = buf.readUtf();
-        boolean regionMode = buf.readBoolean();
         String regionTitle = buf.readUtf();
         int tier = buf.readVarInt();
         int maxTier = buf.readVarInt();
@@ -270,7 +266,7 @@ public record TrainerCardData(
                     ComponentSerialization.STREAM_CODEC.decode(buf), readRoad(buf), buf.readBoolean()));
         }
         boolean hardAvailable = buf.readBoolean();
-        return new TrainerCardData(player, regionMode, regionTitle, tier, maxTier, levelCap, seen, caught,
+        return new TrainerCardData(player, regionTitle, tier, maxTier, levelCap, seen, caught,
                 next, hint, allDone, road, regions, wild, regionChoices, choosingNext, difficulty, difficultyChangeable,
                 choosingDifficulty, wildTrainers, otherLeagues, hardAvailable);
     }

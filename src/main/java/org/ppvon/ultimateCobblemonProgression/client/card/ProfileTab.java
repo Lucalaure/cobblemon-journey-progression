@@ -34,23 +34,19 @@ final class ProfileTab extends CardTab {
             PlayerFaceRenderer.draw(g, minecraft.getSkinManager().getInsecureSkin(minecraft.getGameProfile()), 35, 51, 44);
         }
         p.fit(g, Component.literal(data.player()).withStyle(ChatFormatting.BOLD), 57, 110, 70, INK, 1, Align.CENTRE);
-        p.fit(g, Component.literal(data.regionMode() ? data.regionTitle() : "Trainer"), 57, 121, 70, MUTED, 1, Align.CENTRE);
+        p.fit(g, Component.literal(data.regionTitle()), 57, 121, 70, MUTED, 1, Align.CENTRE);
 
         int x0 = 98, x1 = CX1;
         int y = 40;
-        if (data.regionMode()) {
-            String regions = data.regionTitle();
-            for (TrainerCardData.LeagueView other : data.otherLeagues()) regions += " + " + other.title();
-            p.row(g, x0, x1, y, "Region", Component.literal(regions).withStyle(ChatFormatting.BOLD), INK);
-            y += 18;
-            p.barRow(g, x0, x1, y, "Tier", data.tier(), data.maxTier(), DARK);
-        } else {
-            p.barRow(g, x0, x1, y, "Trainer level", data.tier(), data.maxTier(), DARK);
-        }
+        String regions = data.regionTitle();
+        for (TrainerCardData.LeagueView other : data.otherLeagues()) regions += " + " + other.title();
+        p.row(g, x0, x1, y, "Region", Component.literal(regions).withStyle(ChatFormatting.BOLD), INK);
+        y += 18;
+        p.barRow(g, x0, x1, y, "Tier", data.tier(), data.maxTier(), DARK);
         y += 18;
         p.row(g, x0, x1, y, "Level cap", Component.literal("Lv. " + data.levelCap()).withStyle(ChatFormatting.BOLD), RED);
         y += 18;
-        if (data.regionMode() && !data.road().isEmpty()) {
+        if (!data.road().isEmpty()) {
             p.barRow(g, x0, x1, y, "Trainers beaten", (int) data.beaten(), data.road().size(), GREEN);
             y += 18;
         }

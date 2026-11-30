@@ -9,7 +9,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.TierRegistry;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,7 +23,6 @@ public class TrainerLevelComponentImpl implements TrainerLevelComponent, AutoSyn
     private static final String BEATEN_WILD_TRAINERS = "BeatenWildTrainers";
     private static final String REACHED_TIERS = "ReachedTiers";
 
-    private int level = 1;
     private String startRegion = null;
     private String homeRegion = null;
     private String gymDifficulty = null;
@@ -37,23 +35,9 @@ public class TrainerLevelComponentImpl implements TrainerLevelComponent, AutoSyn
     /** Server only, like the beaten wild trainers: the highest tier reached per region id. */
     private final Map<String, Integer> reachedTiers = new HashMap<>();
     private final Player player;
-    private boolean loadedFromNbt = false;
 
     public TrainerLevelComponentImpl(Player p) {
         this.player = p;
-    }
-
-    @Override
-    public int getLevel() {
-        return level;
-    }
-
-    @Override
-    public void setLevel(int level) {
-        int max = TierRegistry.maxTier();
-        int actual = Math.clamp(level, 1, max);
-        this.level = actual;
-        TrainerLevelComponents.KEY.sync(this.player);
     }
 
     @Override
@@ -156,10 +140,6 @@ public class TrainerLevelComponentImpl implements TrainerLevelComponent, AutoSyn
 
     @Override
     public void readFromNbt(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        if (tag.contains("Level")) {
-            this.level = tag.getInt("Level");
-            this.loadedFromNbt = true;
-        }
         this.startRegion = tag.contains("StartRegion") ? tag.getString("StartRegion") : null;
         this.homeRegion = tag.contains("HomeRegion") ? tag.getString("HomeRegion") : null;
         this.gymDifficulty = tag.contains("GymDifficulty") ? tag.getString("GymDifficulty") : null;
@@ -180,7 +160,6 @@ public class TrainerLevelComponentImpl implements TrainerLevelComponent, AutoSyn
 
     @Override
     public void writeToNbt(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        tag.putInt("Level", this.level);
         if (this.startRegion != null) {
             tag.putString("StartRegion", this.startRegion);
         }
@@ -222,9 +201,5 @@ public class TrainerLevelComponentImpl implements TrainerLevelComponent, AutoSyn
         tag.remove(REACHED_TIERS);
         tag.remove("LevelCapFloor");
         buf.writeNbt(tag);
-    }
-
-    public boolean loadedFromNbt() {
-        return loadedFromNbt;
     }
 }

@@ -8,19 +8,8 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Species.class)
 public class SpeciesTierMixin implements UltimateCobblemonProgressionTierExt {
-    @Unique private int ucp$tier = -1;
     @Unique private int ucp$region = -1;
     @Unique private int ucp$regionTier = -1;
-
-    @Override
-    public int ucp$getTier() {
-        return ucp$tier;
-    }
-
-    @Override
-    public void ucp$setTier(int tier) {
-        this.ucp$tier = tier;
-    }
 
     @Override
     public int ucp$getRegion() {

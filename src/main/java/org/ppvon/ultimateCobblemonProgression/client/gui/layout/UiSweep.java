@@ -217,7 +217,6 @@ public final class UiSweep {
 
         cases.add(new Case("Trainer card (typical)", () -> new TrainerCardScreen(card(false))));
         cases.add(new Case("Trainer card (long names)", () -> new TrainerCardScreen(card(true))));
-        cases.add(new Case("Trainer card (trainer levels)", () -> new TrainerCardScreen(levelCard())));
         cases.add(new Case("Trainer card (first region choice)", () -> new TrainerCardScreen(choiceCard(false, false))));
         cases.add(new Case("Trainer card (next region choice, long)", () -> new TrainerCardScreen(choiceCard(true, true))));
         cases.add(new Case("Trainer card (difficulty choice)", () -> new TrainerCardScreen(difficultyCard())));
@@ -291,14 +290,8 @@ public final class UiSweep {
         Component hint = Component.literal(longText
                 ? "Catch every Pokémon of tier 4 before facing the next leader: Bulbasaur, Charmander, Squirtle, Pidgey, Rattata, Crabominable, Fletchinder, Corviknight, Stonjourner, Polteageist, Barraskewda, Dracovish and 116 more."
                 : "Beat Erika in Celadon City to unlock tier 5.");
-        return new TrainerCardData(player, true, region, 4, 13, 36, longText ? 1025 : 120, longText ? 1000 : 64, next, hint, false,
+        return new TrainerCardData(player, region, 4, 13, 36, longText ? 1025 : 120, longText ? 1000 : 64, next, hint, false,
                 road, regions, wild, List.of(), false, "Hard", true, false, wildTrainers, others, true);
-    }
-
-    private static TrainerCardData levelCard() {
-        return new TrainerCardData("Dev", false, "Trainer level", 3, 10, 30, 50, 20, Component.empty(),
-                Component.literal("Battle trainers to raise your trainer level."), false, List.of(), List.of(),
-                List.of(new WildGroup("Tier 3", 5, species(false))), List.of(), false, "", false, false, List.of(), List.of(), false);
     }
 
     private static TrainerCardData choiceCard(boolean next, boolean longText) {
@@ -307,12 +300,12 @@ public final class UiSweep {
                 new RegionChoice("unbound", pick(longText, "Johto", "Pokémon Unbound Borrius"), 16, 400,
                         Component.literal(pick(longText, "Leader Falkner", "Gym Leader Mirskle the Grass Specialist of Frozen Heights"))),
                 new RegionChoice("galar", pick(longText, "Galar", "Crown Tundra"), 18, 1025, Component.literal("Gym Leader Milo")));
-        return new TrainerCardData("Dev", true, "Kanto", 1, 13, 15, 0, 0, Component.empty(), Component.empty(), false,
+        return new TrainerCardData("Dev", "Kanto", 1, 13, 15, 0, 0, Component.empty(), Component.empty(), false,
                 List.of(), List.of(), List.of(), choices, next, "", false, false, List.of(), List.of(), false);
     }
 
     private static TrainerCardData difficultyCard() {
-        return new TrainerCardData("Dev", true, "Kanto", 1, 13, 15, 0, 0, Component.literal("Leader Brock"), Component.empty(), false,
+        return new TrainerCardData("Dev", "Kanto", 1, 13, 15, 0, 0, Component.literal("Leader Brock"), Component.empty(), false,
                 road(false, 0), List.of(), List.of(), List.of(), false, "Normal", true, true, List.of(), List.of(), true);
     }
 }

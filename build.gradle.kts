@@ -16,7 +16,6 @@ base {
 }
 
 java {
-    withJavadocJar()
     withSourcesJar()
 }
 
@@ -125,7 +124,8 @@ dependencies {
     // Gson comes from Minecraft (2.10.1). Don't add a newer version: it isn't bundled in the jar, so it only
     // changes the dev environment, and Gson 2.11+ crashes RCT on startup.
 
-    // Radical Cobblemon Trainers, for testing gym progression in the dev client only (not a dependency of UCP).
+    // Radical Cobblemon Trainers, which CJP requires; runtime only, since CJP reaches it through mixins and its commands
+    // (see RctBridge), so it needs no compile-time dependency.
     // Modrinth version ids: rctmod 0.19.2-beta, rctapi 0.16.2-beta, Forge Config API Port v21.1.6, Architectury 13.0.11
     modRuntimeOnly("maven.modrinth:rctmod:rgfBfnW9")
     modRuntimeOnly("maven.modrinth:rctapi:DoQNDXAU")
@@ -193,13 +193,6 @@ tasks.test {
     useJUnitPlatform()
 }
 
-tasks.javadoc {
-    include("org/ppvon/ultimateCobblemonProgression/api/**")
-
-    options.encoding = "UTF-8"
-    options.memberLevel = JavadocMemberLevel.PUBLIC
-}
-
 tasks.named<Jar>("remapJar") {
     archiveFileName.set("cjp-fabric-${version}+mc${minecraftVersion}.jar")
 }
@@ -207,6 +200,5 @@ tasks.named<Jar>("remapJar") {
 tasks.withType<Jar>().configureEach {
     when (name) {
         "remapSourcesJar" -> archiveFileName.set("cjp-fabric-${version}+mc${minecraftVersion}-sources.jar")
-        "javadocJar" -> archiveFileName.set("cjp-fabric-${version}+mc${minecraftVersion}-javadoc.jar")
     }
 }

@@ -2,8 +2,6 @@ package org.ppvon.ultimateCobblemonProgression.common.card;
 
 import com.cobblemon.mod.common.api.pokedex.AbstractPokedexManager;
 import com.cobblemon.mod.common.api.pokedex.PokedexEntryProgress;
-import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
-import com.cobblemon.mod.common.pokemon.Species;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,14 +24,11 @@ import org.ppvon.ultimateCobblemonProgression.common.regions.TierCatches;
 import org.ppvon.ultimateCobblemonProgression.common.regions.TierEntry;
 import org.ppvon.ultimateCobblemonProgression.common.regions.WildTrainers;
 import org.ppvon.ultimateCobblemonProgression.common.tiers.TierDef;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.TierRegistry;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.UltimateCobblemonProgressionTierExt;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
 import static org.ppvon.ultimateCobblemonProgression.common.card.TrainerCardData.*;
 
@@ -41,13 +36,8 @@ import static org.ppvon.ultimateCobblemonProgression.common.card.TrainerCardData
 final class TrainerCardDataBuilder {
     private TrainerCardDataBuilder() {}
 
+    /** Only valid while region data is loaded ({@link RegionRegistry#isActive}). */
     static TrainerCardData build(ServerPlayer player) {
-        return RegionRegistry.isActive() ? regionMode(player) : ladderMode(player);
-    }
-
-    // ------------------------------------------------------------------ region mode
-
-    private static TrainerCardData regionMode(ServerPlayer player) {
         RegionProgress progress = RegionProgressTracker.get(player);
         List<RegionDef> regions = RegionRegistry.ordered();
 
@@ -129,7 +119,7 @@ final class TrainerCardDataBuilder {
 
         var counts = DexProgressionApi.get(player);
         boolean difficulties = GymDifficulty.available();
-        return new TrainerCardData(player.getGameProfile().getName(), true, region.title, step, region.maxTier(),
+        return new TrainerCardData(player.getGameProfile().getName(), region.title, step, region.maxTier(),
                 levelCap(player, region, step), counts.seen(), counts.caught(), next, hint, allDone,
                 road, regionEntries, wild, regionChoices, choosingNext,
                 difficulties ? GymDifficulty.of(player).title : "", difficulties && GymDifficulty.playerChooses(),
@@ -230,45 +220,7 @@ final class TrainerCardDataBuilder {
         return region.levelCap(Math.max(1, step));
     }
 
-    // ------------------------------------------------------------------ trainer-level ladder
-
-    private static TrainerCardData ladderMode(ServerPlayer player) {
-        int level = TrainerLevelComponents.KEY.get(player).getLevel();
-        Component hint = TierRegistry.get(level + 1).map(next -> {
-            StringBuilder sb = new StringBuilder("Level " + (level + 1) + ": ");
-            if (next.requirements.dex.seen > 0) sb.append("see ").append(next.requirements.dex.seen).append(" species");
-            if (next.requirements.dex.caught > 0) {
-                if (next.requirements.dex.seen > 0) sb.append(", ");
-                sb.append("catch ").append(next.requirements.dex.caught).append(" species");
-            }
-            if (!next.requirements.hasAny()) sb.append("no requirements");
-            return (Component) Component.literal(sb.toString());
-        }).orElse(Component.literal("Max trainer level!"));
-
-        AbstractPokedexManager dex = PlayerExtensionsKt.pokedex(player);
-        List<WildSpecies> species = species(dex, sp -> {
-            int tier = ((UltimateCobblemonProgressionTierExt) (Object) sp).ucp$getTier();
-            return tier >= 1 && tier <= level;
-        });
-        int upcoming = TierRegistry.get(level + 1).isPresent() ? TierRegistry.getRealSpecies(level + 1) : 0;
-
-        var counts = DexProgressionApi.get(player);
-        return new TrainerCardData(player.getGameProfile().getName(), false, "Trainer level", level, TierRegistry.maxTier(),
-                TierRegistry.getCapForTier(level), counts.seen(), counts.caught(), Component.empty(), hint,
-                TierRegistry.get(level + 1).isEmpty(), List.of(), List.of(),
-                List.of(new WildGroup("Your level", upcoming, species)), List.of(), false, "", false, false, List.of(), List.of(), false);
-    }
-
     // ------------------------------------------------------------------ shared
-
-    private static List<WildSpecies> species(AbstractPokedexManager dex, Predicate<Species> allowed) {
-        List<Species> list = new ArrayList<>();
-        for (Species sp : PokemonSpecies.INSTANCE.getSpecies()) {
-            if (sp.getImplemented() && allowed.test(sp)) list.add(sp);
-        }
-        list.sort(Comparator.comparingInt(Species::getNationalPokedexNumber));
-        return list.stream().map(sp -> new WildSpecies(sp.getResourceIdentifier(), knowledge(dex, sp))).toList();
-    }
 
     /**
      * The region's obtainable species and regional forms up to this tier (what the catch rule counts, so not Pokémon
@@ -288,12 +240,6 @@ final class TrainerCardDataBuilder {
     }
 
     private static int knowledge(PokedexEntryProgress p) {
-        return p == PokedexEntryProgress.OWNED ? CAUGHT : p == PokedexEntryProgress.SEEN ? SEEN : UNKNOWN;
-    }
-
-    private static int knowledge(AbstractPokedexManager dex, Species sp) {
-        if (dex == null) return UNKNOWN;
-        PokedexEntryProgress p = dex.getKnowledgeForSpecies(sp.getResourceIdentifier());
         return p == PokedexEntryProgress.OWNED ? CAUGHT : p == PokedexEntryProgress.SEEN ? SEEN : UNKNOWN;
     }
 
