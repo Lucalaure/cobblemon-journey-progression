@@ -1,4 +1,4 @@
-rootProject.name = "ultimate-cobblemon-progression" //By default, this is how your built jar is called
+rootProject.name = "cobblemon-journey-progression" //By default, this is how your built jar is called
 
 pluginManagement {
     repositories {

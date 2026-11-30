@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.lucalaure.cjp.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpeciesTierMixin",
+    "BasicSpawnerMixin",
+    "FishingSpawnablePositionMixin",
+    "PokemonHerdSpawnDetailMixin",
+    "PlayerAdvancementsMixin",
+    "ServerAdvancementManagerMixin",
+    "StructureTemplatePoolAccessor",
+    "JigsawPlacementMixin",
+    "RctDefeatCountTriggerMixin",
+    "RctGymLeaderRefusalMixin",
+    "RctHardTrainerResourcesMixin",
+    "RctLevelCapMixin",
+    "RctRematchBattleMixin",
+    "RctSyncedLevelCapMixin",
+    "RctTrainerAssociationMixin",
+    "RctWildTrainerSpawnMixin"
+  ],
+  "client": [
+    "RctTrainerNameTagMixin",
+    "UiCheckGuiGraphicsMixin",
+    "UiCheckScreenMixin",
+    "UiCheckWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -18,20 +18,20 @@
   },
   "entrypoints": {
     "main": [
-      "org.ppvon.ultimateCobblemonProgression.UltimateCobblemonProgression"
+      "com.lucalaure.cjp.CobblemonJourneyProgression"
     ],
     "cardinal-components-entity": [
-      "org.ppvon.ultimateCobblemonProgression.common.component.TrainerLevelComponents"
+      "com.lucalaure.cjp.common.component.TrainerLevelComponents"
     ],
     "modmenu": [
-      "org.ppvon.ultimateCobblemonProgression.client.ModMenuIntegration"
+      "com.lucalaure.cjp.client.ModMenuIntegration"
     ],
     "client": [
-      "org.ppvon.ultimateCobblemonProgression.client.UltimateCobblemonProgressionClient"
+      "com.lucalaure.cjp.client.CobblemonJourneyProgressionClient"
     ]
   },
   "mixins": [
-    "ucp.mixins.json"
+    "cjp.mixins.json"
   ],
   "depends": {
     "minecraft": "1.21.1",
