@@ -2,7 +2,6 @@ package com.lucalaure.cjp.common.gym;
 
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -50,10 +49,6 @@ public final class VillageGyms {
     }
 
     private static void addGyms(MinecraftServer server) {
-        if (!FabricLoader.getInstance().isModLoaded("cobblefurnies")) {
-            CobblemonJourneyProgression.LOG.warn("CobbleFurnies isn't installed, so no gyms will generate in villages (the gym buildings use its furniture)");
-            return;
-        }
         double chance = Math.min(MAX_CHANCE, ConfigLoader.GYM_VILLAGE_CHANCE.get());
         if (!(chance > 0)) {
             CobblemonJourneyProgression.LOG.info("Village gyms are turned off (gymVillageChance is 0)");

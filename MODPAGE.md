@@ -40,10 +40,10 @@ Required:
 - Fabric Language Kotlin
 - Cardinal Components API
 - Radical Cobblemon Trainers, which runs the trainers and their battles, with RCT API, Architectury API and Forge Config API Port
+- CobbleFurnies (with Athena), for the furniture inside the gym buildings
 
 Recommended:
 
-- CobbleFurnies (with Athena), for the furniture inside the gym buildings. Village gyms only generate when it's installed.
 - RCT Trainer Textures Plus (resource pack), so gym leaders look like themselves.
 
 Optional:

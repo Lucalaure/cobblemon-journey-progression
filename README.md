@@ -36,10 +36,7 @@ Required:
 - **[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)**
 - **[Cardinal Components API](https://modrinth.com/mod/cardinal-components-api)**
 - **[Radical Cobblemon Trainers](https://modrinth.com/mod/rctmod)** (RCT): the trainers, their teams and their battles. It needs [RCT API](https://modrinth.com/mod/rctapi), [Architectury API](https://modrinth.com/mod/architectury-api) and [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port).
-
-Recommended:
-
-- **[CobbleFurnies](https://modrinth.com/mod/cobblefurnies)**: furniture used inside the gym buildings, which only generate in villages when it's installed. It needs [Athena](https://modrinth.com/mod/athena-ctm).
+- **[CobbleFurnies](https://modrinth.com/mod/cobblefurnies)**: the furniture inside the gym buildings. It needs [Athena](https://modrinth.com/mod/athena-ctm).
 
 Optional:
 
