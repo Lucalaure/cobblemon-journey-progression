@@ -9,7 +9,7 @@ plugins {
 
 group = "com.lucalaure"
 val minecraftVersion = "1.21.1"
-version = "3.0.0"
+version = "3.0.1"
 
 base {
     archivesName.set("cjp-fabric+mc${minecraftVersion}");
