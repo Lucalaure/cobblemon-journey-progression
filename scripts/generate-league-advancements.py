@@ -1,4 +1,4 @@
-"""Generates UCP's "Pokemon Journey" advancements from the region data, and points the tier files at them.
+"""Generates CJP's "Pokemon Journey" advancements from the region data, and points the tier files at them.
 
 Usage:
     python scripts/generate-league-advancements.py [--pack DIR] [--names FILE] [--rewards FILE] [--rct-jar JAR]
@@ -19,7 +19,7 @@ Run it after changing a league's trainers or adding a region. It writes, under
   one per Elite Four member, then the Champion. Each is earned by
   beating that trainer (trigger ultimate-cobblemon-progression:defeat_trainer). Badge advancements also name their
   PokeBadges item ("ultimate-cobblemon-progression:badge", e.g. pokebadges:boulder_kanto_badge): with PokeBadges
-  installed, UCP shows it as the icon and awards that badge.
+  installed, CJP shows it as the icon and awards that badge.
 - <region>/catch_tier_<n>.json: for each tier of a league region with Pokémon, a hidden advancement earned by catching
   every obtainable Pokémon of that tier (trigger ultimate-cobblemon-progression:catch_tier). They form a second lane
   per league, off the root beside its badges: tier 1 off the root, each later tier off the tier before it, so tier N
@@ -114,7 +114,7 @@ def advancement(path, parent, icon, title, description, frame, trainers, hidden_
     if parent:
         adv["parent"] = f"{MOD}:{parent}"
     if badge:
-        # Read by UCP (PokeBadgesCompat): with PokeBadges installed, this item becomes the icon and is awarded too.
+        # Read by CJP (PokeBadgesCompat): with PokeBadges installed, this item becomes the icon and is awarded too.
         adv[f"{MOD}:badge"] = badge
     if not hidden_display:
         adv["display"] = {
@@ -256,7 +256,7 @@ def load_regions(pack):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Generate UCP's Pokemon Journey advancements (see the top of this file).")
+    p = argparse.ArgumentParser(description="Generate CJP's Pokemon Journey advancements (see the top of this file).")
     p.add_argument("--pack", default=DEFAULT_PACK)
     p.add_argument("--names", default=os.path.join(HERE, "league-advancements.json"))
     p.add_argument("--rewards", default=os.path.join(HERE, "league-rewards.json"))

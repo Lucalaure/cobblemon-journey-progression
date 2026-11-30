@@ -7,7 +7,7 @@ plugins {
     kotlin("jvm") version "2.2.20"
 }
 
-group = "org.ppvon"
+group = "com.lucalaure"
 val minecraftVersion = "1.21.1"
 version = "2.10.2"
 
@@ -37,11 +37,11 @@ loom {
             // Showdown and its dependencies loaded, and the game stalls in back-to-back full garbage collections.
             vmArgs("-Xmx6G")
         }
-        // gradlew runUiCheck: draws every UCP screen at every GUI size, writes run/ucp-ui-check.txt and closes.
+        // gradlew runUiCheck: draws every CJP screen at every GUI size, writes run/cjp-ui-check.txt and closes.
         create("uiCheck") {
             client()
             name("UI Check")
-            vmArgs("-Xmx6G", "-Ducp.uiCheck=exit")
+            vmArgs("-Xmx6G", "-Dcjp.uiCheck=exit")
         }
         create("client2") {
             client()
@@ -131,8 +131,8 @@ dependencies {
     modRuntimeOnly("maven.modrinth:rctapi:DoQNDXAU")
     modRuntimeOnly("maven.modrinth:forge-config-api-port:N5qzq0XV")
     modRuntimeOnly("maven.modrinth:architectury-api:Pzc2FP5K")
-    // CobbleFurnies 1.2 (furniture in UCP's village gyms) and Athena CTM 4.0.6, which it needs.
-    // Radical Gyms & Structures isn't loaded: UCP ships its gym buildings as village centres, and RGS itself
+    // CobbleFurnies 1.2 (furniture in CJP's village gyms) and Athena CTM 4.0.6, which it needs.
+    // Radical Gyms & Structures isn't loaded: CJP ships its gym buildings as village centres, and RGS itself
     // would also place them outside villages. scripts/convert-rgs-gyms.py rebuilds them from RGS 0.7.
     modRuntimeOnly("maven.modrinth:cobblefurnies:54k31lEX")
     modRuntimeOnly("maven.modrinth:athena-ctm:JfyYsWKP")
@@ -141,7 +141,7 @@ dependencies {
     modRuntimeOnly("maven.modrinth:cobblemon-mega-showdown:ZyP6pGGc")
     modRuntimeOnly("maven.modrinth:accessories:YZ9RWTNl")
     modRuntimeOnly("maven.modrinth:owo-lib:7B3jQilk")
-    // PokeBadges 2.1.1 (gym badge items and the Badge Box). Optional: UCP awards its badges through PokeBadgesApi
+    // PokeBadges 2.1.1 (gym badge items and the Badge Box). Optional: CJP awards its badges through PokeBadgesApi
     // when it's installed, and its badge items are the Pokemon Journey advancement icons. Not bundled (All Rights
     // Reserved); players install it themselves.
     modCompileOnly("maven.modrinth:pokebadges:MxPimB9j")

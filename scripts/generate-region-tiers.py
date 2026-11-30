@@ -1,4 +1,4 @@
-"""Generates a region's tier_N.json files for UCP region mode.
+"""Generates a region's tier_N.json files for CJP.
 
 Reads one or more regional Pokedexes (e.g. cobblemon:kanto) and every species' base stats from the Cobblemon jar,
 ranks the region's species by Base Stat Total, and splits them into equal-sized tiers (weakest first).
@@ -9,7 +9,7 @@ Usage:
 
 Options:
     --dex ID[,ID...]        One or more regional dexes, e.g. cobblemon:sinnoh,cobblemon:hisui. Regional-form entries
-                            (e.g. vulpix-alola) are skipped: UCP tiers species, so a form follows its base species' region.
+                            (e.g. vulpix-alola) are skipped: CJP tiers species, so a form follows its base species' region.
     --out-dir DIR           The region's folder, e.g.
                             src/main/resources/resourcepacks/kanto_league/data/ultimate-cobblemon-progression/regions/kanto
     --level-caps N,N,...    One level cap per tier. Leave it out to keep each existing tier file's cap (and tier count).

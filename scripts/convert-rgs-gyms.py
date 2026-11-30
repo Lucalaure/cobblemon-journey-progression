@@ -9,7 +9,7 @@ village/<style>/<gym>.nbt, which VillageGyms adds to that style's town-centre po
 - The command blocks that summoned the leader, the start pressure plate, the rematch button, its sign and their redstone are removed.
 - A Gym Challenge block goes 2 blocks behind the leader's old spot, facing the entrance, so the leader it
   summons stands where RGS put them.
-- CobbleFurnies furniture is kept, so the gyms need CobbleFurnies (UCP skips village gyms without it).
+- CobbleFurnies furniture is kept, so the gyms need CobbleFurnies (CJP skips village gyms without it).
 - Jigsaw blocks connect the gym to the village's streets, villagers, iron golem and cats, plus a village bell.
 """
 import gzip, os, struct, sys
