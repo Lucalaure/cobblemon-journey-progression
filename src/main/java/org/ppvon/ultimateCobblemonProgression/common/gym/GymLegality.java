@@ -17,22 +17,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import org.ppvon.ultimateCobblemonProgression.api.UCPApi;
-import org.ppvon.ultimateCobblemonProgression.common.component.TrainerLevelComponents;
 import org.ppvon.ultimateCobblemonProgression.common.progression.TierStanding;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionProgressTracker;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionRegistry;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionSpecies;
 import org.ppvon.ultimateCobblemonProgression.common.regions.TierEntry;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.TierRegistry;
 import org.ppvon.ultimateCobblemonProgression.config.ConfigLoader;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -44,13 +39,12 @@ import java.util.UUID;
  * <ul>
  *   <li>{@code "region"} (the default): the Pokémon is from a region the player has opened, so anything they could
  *       catch there and evolve is fine. A regional form counts as its own region's: a Kanto Pikachu evolved into an
- *       Alolan Raichu needs Alola. Without regions (the tier ladder), the Pokémon or one of its pre-evolutions must be
- *       from a tier the player has unlocked.</li>
- *   <li>{@code "strict"}: the Pokémon itself must be one they could meet in the wild now: its own tier is unlocked
- *       (in region mode, in its region, see {@link TierStanding}). Evolutions of higher tiers aren't allowed yet.</li>
+ *       Alolan Raichu needs Alola.</li>
+ *   <li>{@code "strict"}: the Pokémon itself must be one they could meet in the wild now: its own tier is unlocked in
+ *       its region (see {@link TierStanding}). Evolutions of higher tiers aren't allowed yet.</li>
  * </ul>
  * Under both rules the Pokémon must also be at or below the player's level cap, when one is known. Pokémon without a
- * region or tier are always allowed, and so is the player's starter, since Cobblemon offers starters from every
+ * region are always allowed, and so is the player's starter, since Cobblemon offers starters from every
  * region. Rematches aren't checked: they don't change progress.
  *
  * <ul>
@@ -120,39 +114,13 @@ public final class GymLegality {
         if (rule() == Rule.STRICT) {
             return TierStanding.of(player, species, aspects).allowed() ? null : Problem.TIER;
         }
-        if (RegionRegistry.isActive()) {
-            TierEntry entry = RegionSpecies.entry(species, aspects);
-            return RegionProgressTracker.get(player).isUnlocked(entry.region()) ? null : Problem.REGION;
-        }
-        // The tier ladder has no regions: allow anything the player could catch and evolve.
-        int playerTier = Math.max(0, TrainerLevelComponents.KEY.get(player).getLevel());
-        Set<Species> seen = new HashSet<>();
-        for (Species s = species; s != null && seen.add(s); s = preEvolution(s)) {
-            int tier = UCPApi.getTier(s);
-            if (tier > 0 && tier <= playerTier) return null;
-        }
-        return Problem.TIER;
+        TierEntry entry = RegionSpecies.entry(species, aspects);
+        return RegionProgressTracker.get(player).isUnlocked(entry.region()) ? null : Problem.REGION;
     }
 
-    private static Species preEvolution(Species species) {
-        var pre = species.getPreEvolution();
-        return pre != null ? pre.getSpecies() : null;
-    }
-
-    /**
-     * The player's level cap, or -1 if there isn't one: in region mode the trainer mod's (Radical Cobblemon Trainers),
-     * otherwise their tier's, when the level cap is on.
-     */
+    /** The player's level cap from Radical Cobblemon Trainers, or -1 if there isn't one. */
     static int levelCap(ServerPlayer player) {
-        if (RegionRegistry.isActive()) {
-            return RctBridge.isLoaded() ? RctBridge.levelCap(player) : -1;
-        }
-        if (!ConfigLoader.DO_LEVEL_CAP.get() || TierRegistry.maxTier() <= 0) return -1;
-        try {
-            return TierRegistry.getCapForTier(Math.max(0, TrainerLevelComponents.KEY.get(player).getLevel()));
-        } catch (RuntimeException e) {
-            return -1;
-        }
+        return RegionRegistry.isActive() && RctBridge.isLoaded() ? RctBridge.levelCap(player) : -1;
     }
 
     /** The Pokémon in the player's party that can't join a gym battle, by problem, in party order. */

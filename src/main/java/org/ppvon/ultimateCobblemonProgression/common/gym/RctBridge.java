@@ -28,8 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Talks to Radical Cobblemon Trainers through its own commands, so UCP needs no compile-time dependency
- * on it and keeps working when it isn't installed.
+ * Talks to Radical Cobblemon Trainers through its own commands, so CJP needs no compile-time dependency on it.
  */
 public final class RctBridge {
     public static final String MOD_ID = "rctmod";

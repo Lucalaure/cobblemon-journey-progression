@@ -156,7 +156,7 @@ public final class UiShowcase {
                 new RegionChoice("kanto", "Kanto", 13, 151, Component.literal("Leader Brock")),
                 new RegionChoice("sinnoh", "Sinnoh", 13, 130, Component.literal("Gym Leader Roark")),
                 new RegionChoice("galar", "Galar", 14, 108, Component.literal("Gym Leader Milo")));
-        return new TrainerCardData("Red", true, "Kanto", 1, 10, 15, 0, 0, Component.empty(), Component.empty(), false,
+        return new TrainerCardData("Red", "Kanto", 1, 10, 15, 0, 0, Component.empty(), Component.empty(), false,
                 List.of(), List.of(), List.of(), choices, false, "", false, false, List.of(), List.of(), false);
     }
 
@@ -221,7 +221,7 @@ public final class UiShowcase {
         for (int i = trainers.size(); i < 447; i++) trainers.add(new WildTrainer("Trainer", 15 + i / 10, 15 + i / 10, false));
 
         int seenCount = caught.length + seen.length;
-        return new TrainerCardData("Red", true, "Kanto", 3, 10, 24, seenCount, caught.length,
+        return new TrainerCardData("Red", "Kanto", 3, 10, 24, seenCount, caught.length,
                 Component.literal("Leader Lt. Surge"), Component.literal("Use a Gym Challenge block in a village gym."), false,
                 road, regions, wild, List.of(), false, "Normal", true, false,
                 List.of(new TrainerGroup("Kanto", trainers)), List.of(), true);

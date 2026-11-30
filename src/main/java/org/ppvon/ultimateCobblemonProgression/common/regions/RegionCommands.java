@@ -119,13 +119,24 @@ public final class RegionCommands {
                                 .executes(ctx -> reset(EntityArgument.getPlayer(ctx, "player"), ctx.getSource()))));
     }
 
-    /** Tells a player who hasn't picked an extra starting region yet how to pick one. */
+    /** What players are told when no region data is loaded, so CJP has nothing to do. */
+    public static final String NO_LEAGUES = "No league data is loaded. Turn on the \"CJP Kanto, Sinnoh & Galar Leagues\" "
+            + "datapack, or add your own regions.";
+
+    /**
+     * On joining: reminds the player of a choice their journey is waiting on, where it starts or where it goes next.
+     * The optional second region isn't one: the player hears about it once, when their journey starts.
+     */
     public static void promptStartChoice(ServerPlayer player) {
-        Component prompt = startChoicePrompt(player);
+        Component prompt = startChoicePrompt(player, false);
         if (prompt != null) player.displayClientMessage(prompt, false);
     }
 
-    private static Component startChoicePrompt(ServerPlayer player) {
+    /**
+     * The choice the player has to make next, or null. With {@code includeSecondRegion}, also how to pick their
+     * optional second region when that's all that's left.
+     */
+    private static Component startChoicePrompt(ServerPlayer player, boolean includeSecondRegion) {
         if (RegionProgress.needsHomeRegion(player)) {
             return Component.literal(org.ppvon.ultimateCobblemonProgression.common.starter.RegionStarterHandler.waitsForStarter(player)
                             ? "Open your Trainer Card to choose the region your journey starts in, then your starter from it."
@@ -138,6 +149,7 @@ public final class RegionCommands {
             return Component.literal("Choose where your journey goes next: open your Trainer Card, or use /trainerlevel region next <"
                     + ids + ">").withStyle(ChatFormatting.YELLOW);
         }
+        if (!includeSecondRegion) return null;
         List<RegionDef> choices = RegionProgress.openableStartChoices(player);
         if (choices.isEmpty()) return null;
         String ids = String.join(", ", choices.stream().map(r -> r.id).toList());
@@ -280,18 +292,13 @@ public final class RegionCommands {
         TrainerLevelComponents.KEY.get(target).setStartRegion(null);
         RegionProgressTracker.refreshSilently(target);
         src.sendSuccess(() -> Component.literal("Cleared " + target.getGameProfile().getName() + "'s starting region choice."), true);
-        promptStartChoice(target);
+        Component prompt = startChoicePrompt(target, true);
+        if (prompt != null) target.displayClientMessage(prompt, false);
         return 1;
     }
 
     private static int unavailableOutsideRegionMode(CommandSourceStack src) {
-        src.sendFailure(Component.literal("No regions are loaded, so there's nothing to choose."));
-        return 0;
-    }
-
-    public static int unavailable(CommandSourceStack src) {
-        src.sendFailure(Component.literal(
-                "Trainer levels aren't used in region mode. Progress comes from advancements, e.g. /advancement grant."));
+        src.sendFailure(Component.literal(NO_LEAGUES));
         return 0;
     }
 

@@ -13,14 +13,16 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.ppvon.ultimateCobblemonProgression.UltimateCobblemonProgression;
 import org.ppvon.ultimateCobblemonProgression.common.tiers.TierDef;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.TierRegistry;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.ppvon.ultimateCobblemonProgression.UltimateCobblemonProgression.MOD_ID;
 
@@ -68,7 +70,7 @@ public final class RegionDataLoader extends SimpleJsonResourceReloadListener imp
                     continue;
                 }
 
-                var idx = TierRegistry.tryParseTierIndex(name);
+                var idx = tryParseTierIndex(name);
                 if (idx.isEmpty()) {
                     UltimateCobblemonProgression.LOG.warn("Ignoring {} (not region.json, wild_trainers.json or tier_N.json)", id);
                     continue;
@@ -114,5 +116,13 @@ public final class RegionDataLoader extends SimpleJsonResourceReloadListener imp
     @Override
     public ResourceLocation getFabricId() {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, "region_data_loader");
+    }
+
+    private static final Pattern TIER_NAME = Pattern.compile("^tier_(\\d+)$");
+
+    /** The N of a "tier_N" file name, if it is one. */
+    private static OptionalInt tryParseTierIndex(String name) {
+        Matcher m = TIER_NAME.matcher(name);
+        return m.matches() ? OptionalInt.of(Integer.parseInt(m.group(1))) : OptionalInt.empty();
     }
 }

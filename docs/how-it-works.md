@@ -1,292 +1,25 @@
 # How Cobblemon Journey Progression Works
 
-This guide explains exactly what CJP changes in Cobblemon, using the mod's default settings and tier data. Every number here comes from the code and the shipped data files; the full species list is in [Species by Tier and Rarity](species-by-tier.md).
+This guide explains exactly what CJP changes in Cobblemon, using the mod's default settings and the built-in leagues. Every number here comes from the code and the shipped data files.
 
 ## The short version
 
-- Every player has a **trainer level** from 1 to 7. Each level is a **tier**.
-- Each Pokémon species belongs to one tier, based on its strength (Base Stat Total). **Wild Pokémon above your tier can't spawn for you.**
-- **Rarity is Cobblemon's, not CJP's.** Whether a Pokémon is common or ultra-rare is decided by Cobblemon's spawn data. CJP never changes those odds. A Pokémon can be low-tier and ultra-rare (Dratini), or high-tier and common (Slaking).
+- CJP turns Cobblemon into a **journey through Pokémon leagues**. Each region (Kanto, Sinnoh, Galar, …) has its **own ladder of tiers**, and beating its gym leaders, Elite Four and Champion unlocks them one by one.
+- Each region's Pokémon are split into its tiers by strength (Base Stat Total). **Wild Pokémon above your tier in their region, or from a region you haven't opened, can't spawn for you.**
+- **Rarity is Cobblemon's, not CJP's.** Whether a Pokémon is common or ultra-rare is decided by Cobblemon's spawn data. CJP never changes those odds. A Pokémon can be low-tier and rare (Dratini), or high-tier and common (Gyarados).
 - Wild Pokémon **levels** are rerolled based on the Pokémon's tier and yours.
-- Your own Pokémon **can't gain XP past your tier's level cap**.
-- You **level up automatically** by seeing and catching enough different species in your Pokédex.
-- **Region mode** (optional) replaces the single ladder with one ladder per region, unlocked by gym badges. When you finish a region's league, you **choose which region your journey goes to next**, and wild Pokémon from the regions you've finished keep spawning alongside the new region's. See [section 9](#9-region-mode).
+- Your **level cap** comes from Radical Cobblemon Trainers and rises with every leader you beat.
+- When you finish a region's league, you **choose which region your journey goes to next**, and wild Pokémon from the regions you've finished keep spawning alongside the new region's.
 - **Gyms** appear in villages. Using a gym's Gym Challenge block summons your next gym leader. See [Gyms](#gyms).
 - Every player starts with a **Trainer Card** that shows their progress. See [Trainer Card](#trainer-card).
 
----
-
-## 1. Trainer level and tiers
-
-New players start at trainer level 1. Your trainer level is your tier: it decides which species can spawn for you and your Pokémon's level cap.
-
-| Tier | Level cap | To reach it: species seen / caught | Pokémon in the tier (BST range) |
-|---|---|---|---|
-| 1 | 15 | You start here | 175 – 305 |
-| 2 | 27 | 30 / 10 | 306 – 354 |
-| 3 | 40 | 80 / 20 | 355 – 440 |
-| 4 | 54 | 140 / 35 | 441 – 475 |
-| 5 | 69 | 210 / 55 | 476 – 500 |
-| 6 | 85 | 290 / 80 | 501 – 570 |
-| 7 | 100 | 380 / 110 | 571 and up |
-
-Tiers stack: at tier 4 you can meet Pokémon from tiers 1, 2, 3 and 4.
-
-### How you level up
-
-- **Seen** is the number of different species registered in your Pokédex (caught species count as seen too).
-- **Caught** is the number of different species you've owned.
-- Forms don't count separately: Alolan Vulpix and Vulpix are one species.
-
-The check runs every time your Pokédex changes. When you meet **both** numbers for the next tier, you go up one level and get a chat message with your new level cap, how many species you unlocked, and what you need for the next level.
-
-You only go up one level per Pokédex update. If you somehow already meet the requirements for several tiers (for example, after an admin changes the tier files), you'll climb one level each time you register a new Pokémon.
-
-Use `/trainerlevel get` at any time to see your progress toward the next level.
+CJP needs [Radical Cobblemon Trainers](https://modrinth.com/mod/rctmod) (RCT), which runs the trainers and their battles. Its regions come from a built-in datapack, **CJP Kanto, Sinnoh & Galar Leagues** (see [The built-in leagues](#the-built-in-leagues)). Without any region data, for example with that datapack turned off and none of your own, CJP does nothing in that world.
 
 ---
 
-## 2. Which Pokémon can spawn for you
+## 1. Regions and tiers
 
-Each time Cobblemon tries to spawn a wild Pokémon near you, CJP checks the species:
-
-| Species tier compared to yours | Result |
-|---|---|
-| At or below your tier | Can spawn |
-| Above your tier | Blocked |
-| Not listed in any tier | Blocked by default (see `blockUnknownSpecies` in [Configuration](#6-configuration)) |
-
-This applies to every kind of Cobblemon spawn: normal world spawns, fishing, PokeSnacks and bait.
-
-**A Pokémon's forms share its tier**, except in region mode: there, Alolan, Galarian, Hisuian and Paldean forms belong to **their own region**, at their own tier (see [Regional forms](#regional-forms)).
-
-**Which player counts.** Cobblemon runs spawning separately around each player. The check uses the player whose spawner made the attempt. If two players are together, Pokémon spawned by the higher-tier player's spawner can appear near both of them. If a spawn isn't tied to a player, the nearest player within 128 blocks counts; if nobody is that close, tiered species are blocked.
-
-**Herds.** Many Pokémon spawn in herds, and some only in herds led by their evolution: Toxel's herds are led by Toxtricity, Riolu's by Lucario, Pichu's by Pikachu. Herd members you can't meet yet are left out, and the herd forms from the rest: until Toxtricity unlocks for you, a Toxel herd is all Toxel.
-
-**Legendaries.** Base Cobblemon doesn't spawn legendaries, mythicals, Ultra Beasts or Paradox Pokémon in the wild at all. Most of them sit in tiers 6 and 7 (a few weak ones, like Cosmog, Meltan, Kubfu and Poipole, are lower) so that anything else that spawns them (other mods, datapacks) follows the same rules.
-
----
-
-## 3. Rarity: what's rare and what's not
-
-### Cobblemon decides rarity
-
-In Cobblemon, every wild spawn entry is in a **rarity bucket**. Each spawn attempt first rolls a bucket, then picks a Pokémon from that bucket that can spawn at that spot:
-
-| Rarity | World spawns | Fishing / PokeSnack |
-|---|---|---|
-| Common | 94% | 83.25% |
-| Uncommon | 5% | 11.25% |
-| Rare | 0.5% | 4.125% |
-| Ultra-rare | 0.2% | 1.375% |
-| Boss | 0.3% | – |
-
-These are Cobblemon's defaults (server admins can change them in `config/cobblemon/spawning/best-spawner-config.json`). **CJP doesn't change them.**
-
-### Tier is not rarity
-
-CJP's tiers measure strength, not rarity. The two are completely independent, which leads to some patterns worth knowing:
-
-- **Pseudo-legendary first stages are tier 1 but hard to find.** Dratini, Larvitar, Bagon, Beldum, Gible, Deino, Goomy, Jangmo-o and Dreepy can spawn from the start, but mostly as rare or ultra-rare (Dratini and Goomy also show up as common in a few spots). Their final forms are tier 7.
-- **Starters are tier 2 and ultra-rare.** Every first-stage starter (Bulbasaur, Charmander, Squirtle and the rest), plus the fossils Cranidos and Shieldon, is in tier 2's ultra-rare bucket. The starters' final evolutions are tier 6, also ultra-rare.
-- **Tier 7 has very few wild Pokémon.** Only Slaking and the pseudo-legendary final forms (Dragonite, Tyranitar, Salamence, Metagross, Garchomp, Hydreigon, Goodra, Kommo-o, Dragapult, Archaludon) spawn naturally, and most of those mainly as rare or ultra-rare.
-- **Strong doesn't mean rare.** Gyarados, Machamp and Gardevoir are tier 6 but common.
-
-For every species' tier and rarity, see [Species by Tier and Rarity](species-by-tier.md).
-
-### How tiers and rarity interact
-
-1. Cobblemon rolls a rarity using the odds above. CJP doesn't affect this roll.
-2. Cobblemon collects the Pokémon in that rarity that fit the spot (biome, time, weather and so on). CJP removes the ones above your tier.
-3. If nothing is left, **that spawn attempt produces nothing**. It doesn't fall back to a different rarity.
-4. Otherwise one Pokémon is picked using Cobblemon's spawn weights. In region mode, the [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools) adjust them; the optional weight scaling below can too.
-
-Two consequences:
-
-- At low tiers, a lot of rare and ultra-rare rolls come up empty, because most of what's in those buckets is still locked. Your rare odds get better as you unlock more, not because the odds change, but because more of each bucket becomes available.
-- Overall spawn density can be a bit lower at low tiers in biomes where most local species are locked.
-
-### Weight scaling: who's favored within a rarity
-
-**Off by default** (`doWeightScaling` in [`ucp-spawn.json`](#ucp-spawnjson)): unlocking a tier only adds Pokémon, and the odds of the ones you already had stay as Cobblemon set them. When it's on, once a rarity is rolled, CJP nudges which Pokémon in it gets picked, favoring Pokémon in your current tier:
-
-```
-weight multiplier = 2.0 − 0.2 × (tiers between the Pokémon and you), never below 0.15
-```
-
-| Pokémon's tier compared to yours | Multiplier |
-|---|---|
-| Same tier | × 2.0 |
-| 1 below | × 1.8 |
-| 2 below | × 1.6 |
-| 3 below | × 1.4 |
-| 4 below | × 1.2 |
-| 5 below | × 1.0 |
-| 6 below | × 0.8 |
-
-So at tier 7, a tier-7 Pokémon is 2.5 times as likely to be picked as a tier-1 Pokémon with the same base weight (× 2.0 against × 0.8). With the default 7 tiers, the 0.15 minimum is never reached.
-
-This only reorders Pokémon *within* the rolled rarity. It never makes a rare Pokémon common.
-
----
-
-## 4. Wild Pokémon levels
-
-CJP replaces Cobblemon's level for every wild Pokémon it spawns (Cobblemon normally picks levels close to your strongest party member). The new level depends on the Pokémon's tier and the tier of the **nearest player within 128 blocks**:
-
-```
-boosted cap = Pokémon's tier cap + 0.25 × (your tier cap − Pokémon's tier cap)
-lowest      = 45% of boosted cap
-typical     = 75% of boosted cap
-highest     = 110% of boosted cap (never above 100)
-```
-
-Levels follow a triangle distribution: most land near the typical level and get less likely toward either end. Low-tier Pokémon get stronger as you progress, but always stay weaker than Pokémon from your own tier.
-
-Level ranges with default settings (typical level in brackets):
-
-| Your tier ↓ / Pokémon's tier → | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| **1** | 6–16 (11) | | | | | | |
-| **2** | 8–19 (14) | 12–29 (20) | | | | | |
-| **3** | 9–23 (16) | 13–33 (23) | 18–44 (30) | | | | |
-| **4** | 11–27 (19) | 15–37 (26) | 19–48 (33) | 24–59 (41) | | | |
-| **5** | 13–31 (22) | 17–41 (29) | 21–51 (35) | 26–63 (44) | 31–75 (52) | | |
-| **6** | 14–36 (25) | 18–46 (32) | 22–56 (38) | 27–68 (47) | 32–80 (55) | 38–93 (64) | |
-| **7** | 16–39 (27) | 20–49 (34) | 24–60 (41) | 29–72 (50) | 34–84 (58) | 40–97 (67) | 45–100 (75) |
-
-Wild Pokémon in your own tier can be up to 10% above your level cap. You can still catch them, but they won't gain XP until your cap rises.
-
----
-
-## 5. Level cap on your Pokémon
-
-Your Pokémon can't gain experience past your current tier's level cap:
-
-- **At or above the cap:** XP from battles, candies and every other source is blocked. You'll see a short message on your action bar.
-- **Close to the cap:** XP that would overshoot is trimmed so the Pokémon stops exactly at the cap.
-- **Candies:** using an XP candy or Rare Candy on a Pokémon at the cap is blocked, and the candy isn't used up. A candy that would overshoot the cap is used up but only gives XP up to the cap.
-- **Pokémon already above the cap** (caught wild, or traded in) keep their level. They just can't gain more XP.
-
-Because Pokémon can't level past the cap, **level-up evolutions above your cap have to wait** until you reach a higher tier. Evolutions by item, trade or friendship aren't affected.
-
----
-
-## 6. Configuration
-
-CJP creates two files in `config/ultimate-cobblemon-progression/`. If you have [Mod Menu](https://modrinth.com/mod/modmenu), you can also edit most options in-game; the spawn pool options (`doRegionPools` and the three pool weights) are only in the file. CJP writes each file back when it loads it, so options added in a newer version appear with their defaults, and your own values are kept.
-
-On a dedicated server, edit the **server's** files and restart it; the in-game screen only changes your own client's copy. In single player, changes from the in-game screen apply right away.
-
-### `ucp-spawn.json`
-
-| Option | Default | What it does |
-|---|---|---|
-| `doSpeciesBlocking` | `true` | Block wild Pokémon above the player's tier. |
-| `blockUnknownSpecies` | `true` | Block species that aren't listed in any tier. |
-| `blockUnlistedTrainers` | `true` | Region mode: Radical Cobblemon Trainers' wild trainers that no region's `wild_trainers.json` lists never spawn ([Wild trainers](#wild-trainers)). Off: they spawn for everyone, as without CJP. |
-| `doLevelScaling` | `true` | Replace wild levels with CJP's tier-based levels ([section 4](#4-wild-pokémon-levels)). |
-| `tierCapScaling` | `0.25` | How much of the gap between your cap and a lower-tier Pokémon's cap is added to its level. `0` = low-tier Pokémon never get stronger; `1` = they scale fully to your cap. |
-| `minLevelScaling` | `0.45` | Lowest wild level, as a fraction of the boosted cap. |
-| `avgLevelScaling` | `0.75` | Most likely wild level, as a fraction of the boosted cap. |
-| `maxLevelScaling` | `1.1` | Highest wild level, as a fraction of the boosted cap (still never above 100). |
-| `doWeightScaling` | `false` | Apply weight scaling within each rarity ([section 3](#weight-scaling-whos-favored-within-a-rarity)). Off, unlocking a tier only adds species. |
-| `weightCurrentTierBuff` | `2.0` | Multiplier for Pokémon in your own tier. |
-| `weightDecayPerTier` | `0.20` | How much the multiplier drops per tier of difference. |
-| `weightMinFactor` | `0.15` | The multiplier never goes below this. |
-| `doRegionPools` | `true` | Region mode: while you work through a region, spawn from the three [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools). Off: every species uses its own region's levels and weights. |
-| `regionPoolWeight` | `1.0` | Weight of the region in progress. |
-| `pastInCapPoolWeight` | `0.5` | Weight of finished regions' species within your cap, at the current region's levels. |
-| `pastFullPoolWeight` | `0.15` | Weight of finished regions' species at their full levels. |
-
-### `ucp-common.json`
-
-| Option | Default | What it does |
-|---|---|---|
-| `doLevelCap` | `true` | Stop your Pokémon gaining XP past your tier's level cap ([section 5](#5-level-cap-on-your-pokémon)). |
-| `doDexProgression` | `true` | Level players up automatically from Pokédex progress. If off, trainer levels only change through commands. |
-| `regionStarters` | `true` | Region mode: you pick your starter after choosing where your journey starts, and only from that region's starters (plus your second region's, if you picked it first). Choosing where your journey starts opens the starter choice. |
-| `starterLevel` | `5` | The level starters come at, as in the original games, with the moves they know at that level. `0` keeps the level in Cobblemon's starter list (10). |
-| `giveTrainerCard` | `true` | Give every player a [Trainer Card](#trainer-card) on their first join. |
-| `gymVillageChance` | `0.3` | Share of newly generated villages (0 to 0.95) whose centre is a [gym](#gyms). `0` turns village gyms off. Takes effect the next time a world starts. |
-| `gymTeamLimit` | `false` | Difficulty option: you can bring no more Pokémon to a [gym](#gyms) battle than the leader has. |
-| `gymLegalityCheck` | `"off"` | Whether the Pokémon you bring to a [gym](#gyms) battle must be ones you could have by now (see `gymLegalityRule`). `"off"`: no check. `"warn"`: the leader names any that aren't when it accepts your challenge. `"block"`: the battle doesn't start while one is in your party. Your starter is always allowed. |
-| `gymLegalityRule` | `"region"` | What `gymLegalityCheck` allows. `"region"`: any Pokémon of a region you've opened, so the evolutions of what you catch are fine; a regional form counts as its own region's (an Alolan Raichu needs Alola). `"strict"`: only Pokémon of tiers you've unlocked, the ones you can meet in the wild now. Both also need the Pokémon at or below your level cap. |
-| `gymDifficulty` | `"player_choice"` | [Gym difficulty](#gym-difficulty): `"player_choice"` lets each player pick Normal or Hard leaders on their Trainer Card and change it any time; `"normal"` or `"hard"` sets it for everyone. |
-| `allowTwoLeagues` | `true` | Region mode: players may pick another league, with its own gym leaders, as their second region and work through both side by side ([Two leagues at once](#two-leagues-at-once)). Off: the second region can only be one without gyms. Players who already picked a league keep it. |
-| `twoLeagueCap` | `"average"` | Region mode, with [two leagues at once](#two-leagues-at-once): how the level cap follows both leagues. `"average"`: the average of the two leagues' caps, rounded up. `"lowest"`: the lower of the two, so you keep both leagues level. |
-| `catchWholeTier` | `false` | Difficulty option (region mode): to reach a region's next tier, you also have to catch every obtainable Pokémon of your current tier there. Gyms won't summon a league's next leader until you have, and your extra starting region waits at its tier until it's caught. See [Catch every Pokémon](#catch-every-pokémon-optional). |
-
----
-
-## 7. Custom tiers (datapacks)
-
-Tiers are loaded from `data/ultimate-cobblemon-progression/tiers/tier_<number>.json`. To replace a default tier, put a file with the same path in a datapack; to add a tier, add the next number.
-
-```json
-{
-  "levelCap": 40,
-  "requirements": {
-    "dex": {
-      "seen": 80,
-      "caught": 20
-    }
-  },
-  "species": [
-    "cobblemon:pidgeotto",
-    "cobblemon:mankey"
-  ]
-}
-```
-
-| Field | Required | Meaning |
-|---|---|---|
-| `levelCap` | Yes | The level cap for players at this tier, and the base for wild levels of this tier's species. |
-| `requirements.dex.seen` | No | Species seen needed to **reach** this tier. |
-| `requirements.dex.caught` | No | Species caught needed to **reach** this tier. |
-| `requirements.advancements` | No | Advancement ids that must all be completed to **reach** this tier, e.g. `["ultimate-cobblemon-progression:journey/kanto/boulder_badge"]`. An entry can also be a list of alternatives, where completing any one counts: `[["ultimate-cobblemon-progression:journey/kanto/boulder_badge", "ultimate-cobblemon-progression:journey/sinnoh/coal_badge"]]` needs the Boulder Badge **or** the Coal Badge. |
-| `species` | No | Species ids in this tier. |
-
-Rules and tips:
-
-- **Number tiers 1, 2, 3, … with no gaps.** The highest number is the maximum trainer level.
-- **Use species ids, not form ids.** `cobblemon:vulpix` covers every Vulpix form. Entries like `cobblemon:bergmite_hisui` don't match anything and are ignored.
-- **List each species in only one tier.**
-- **Advancement requirements** are re-checked the moment an advancement is earned, so tiers can be tied to anything that grants one: beating a trainer (CJP's `defeat_trainer` trigger, see [Advancements](#advancements-the-pokémon-journey-tab)), finishing a quest, or a custom datapack advancement.
-- **A tier with no requirements stops automatic progression** at the tier before it. Players then need `/trainerlevel promote` or `/trainerlevel set` to go further.
-- Species from add-ons only take effect when that add-on is installed; unknown ids are ignored.
-- `/reload` reapplies tier files without a restart.
-
-If you change the tier files, you can regenerate [Species by Tier and Rarity](species-by-tier.md) with `scripts/generate-species-reference.ps1` (see the script for usage).
-
----
-
-## 8. Commands
-
-| Command | Permission | What it does |
-|---|---|---|
-| `/trainerlevel get` | Everyone | Shows your trainer level and your Pokédex progress toward the next one. |
-| `/trainerlevel card` | Everyone | Gives you a new [Trainer Card](#trainer-card) if you don't have one. |
-| `/trainerlevel set <player> <level>` | Operator (level 2) | Sets a player's trainer level. Values are clamped between 1 and the highest tier. |
-| `/trainerlevel promote <player>` | Operator (level 2) | Raises a player one level and shows them the normal level-up message. |
-
-In region mode, `/trainerlevel get` instead lists every region: its tier and what's needed next, which one is your **current region**, and for a locked one why it's locked (e.g. "travel here after completing Kanto"). `set`/`promote` are disabled (use `/advancement grant` and `/advancement revoke`). Three more commands exist in region mode:
-
-| Command | Permission | What it does |
-|---|---|---|
-| `/trainerlevel region next <region>` | Everyone | Picks the region your journey continues in, once your current region is complete. Same as picking it on the Trainer Card. |
-| `/trainerlevel region choose <region>` | Everyone | Picks your extra starting region (once). Only regions that aren't open yet can be picked. |
-| `/trainerlevel region reset <player>` | Operator (level 2) | Clears a player's extra starting region choice. It doesn't touch their home region or the regions they travelled to: those picks can't be undone by command. |
-| `/trainerlevel difficulty [normal\|hard]` | Everyone | Shows your [gym difficulty](#gym-difficulty), or changes it (when the server lets players choose). Same as the Trainer Card's Road tab. |
-
----
-
-## 9. Region mode
-
-Region mode gives each region (Kanto, Johto, …) its **own ladder of tiers**, unlocked by advancements such as gym-leader wins. It turns on automatically when any region data is loaded; without region data, everything above works as described.
-
-### How it plays
+Each region has its own ladder of tiers, unlocked by advancements such as gym-leader wins:
 
 1. You pick the **region your journey starts in** (your home region), where only its weakest species can spawn.
 2. Each **tier** of that region is unlocked by its requirements, typically beating the next gym leader. Earning the advancement unlocks the tier immediately and tells you in chat how many species it added.
@@ -319,7 +52,7 @@ In the built-in data:
 
 Each form sits in the tier of its region that matches its own Base Stat Total, so Alolan Rattata is in Alola's tier 1 and Hisuian Typhlosion in Sinnoh's tier 8.
 
-**Pokémon that always evolve into a regional form don't spawn in region mode.** Cobblemon spawns some Pikachu, Cubone, Cyndaquil, Goomy and others that look normal but evolve into a regional form wherever you are. Every regional form they lead to spawns in the wild itself, at about the same rarity, so you catch those instead. The normal Pikachu, Cubone and Cyndaquil still spawn.
+**Pokémon that always evolve into a regional form don't spawn.** Cobblemon spawns some Pikachu, Cubone, Cyndaquil, Goomy and others that look normal but evolve into a regional form wherever you are. Every regional form they lead to spawns in the wild itself, at about the same rarity, so you catch those instead. The normal Pikachu, Cubone and Cyndaquil still spawn.
 
 **Evolving in the right biome still works.** A normal Pikachu or Exeggcute evolved in an Alola-style biome becomes the Alolan form, even before you've opened Alola. Evolutions are never restricted, so this is a way to reach a regional form early. It counts for that region once you open it.
 
@@ -329,11 +62,195 @@ A region claims forms with `formAspects` in its `region.json`, and lists them in
 
 Progress is worked out from your advancements (and Pokédex, if a tier asks for it) each time it changes, so a trainer mod resetting its own series progress never re-locks a region. CJP only stores the regions you picked.
 
-### Differences from the tier ladder
+---
 
-- **Wild levels** work as in [section 4](#4-wild-pokémon-levels), but each species is compared with your progress **in its own region**, using that region's tier caps. While you work through a region, species from the regions you've finished also spawn at the current region's levels, and the [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools) decide how often each kind appears.
-- **CJP's level cap is off.** Region mode is meant to be paired with a trainer mod that has its own cap, such as Radical Cobblemon Trainers.
-- **Trainer levels and Pokédex auto-levelling aren't used.**
+## 2. Which Pokémon can spawn for you
+
+Each time Cobblemon tries to spawn a wild Pokémon near you, CJP checks the species:
+
+| The species… | Result |
+|---|---|
+| is in a region you've opened, at or below your tier there | Can spawn |
+| is in a region you've opened, above your tier there | Blocked |
+| is in a region you haven't opened | Blocked |
+| isn't in any region | Blocked by default (see `blockUnknownSpecies` in [Configuration](#6-configuration)) |
+
+This applies to every kind of Cobblemon spawn: normal world spawns, fishing, PokeSnacks and bait.
+
+**A Pokémon's forms share its tier**, except regional forms: Alolan, Galarian, Hisuian and Paldean forms belong to **their own region**, at their own tier (see [Regional forms](#regional-forms)).
+
+**Which player counts.** Cobblemon runs spawning separately around each player. The check uses the player whose spawner made the attempt. If two players are together, Pokémon spawned by the further-along player's spawner can appear near both of them. If a spawn isn't tied to a player, the nearest player within 128 blocks counts; if nobody is that close, Pokémon that belong to a region are blocked.
+
+**Herds.** Many Pokémon spawn in herds, and some only in herds led by their evolution: Toxel's herds are led by Toxtricity, Riolu's by Lucario, Pichu's by Pikachu. Herd members you can't meet yet are left out, and the herd forms from the rest: until Toxtricity unlocks for you, a Toxel herd is all Toxel.
+
+**Legendaries.** Base Cobblemon doesn't spawn legendaries, mythicals, Ultra Beasts or Paradox Pokémon in the wild at all. Most of them sit in their region's last tier (a few weak ones, like Cosmog and Kubfu, are lower), so that anything else that spawns them (other mods, datapacks) follows the same rules.
+
+---
+
+## 3. Rarity: what's rare and what's not
+
+### Cobblemon decides rarity
+
+In Cobblemon, every wild spawn entry is in a **rarity bucket**. Each spawn attempt first rolls a bucket, then picks a Pokémon from that bucket that can spawn at that spot:
+
+| Rarity | World spawns | Fishing / PokeSnack |
+|---|---|---|
+| Common | 94% | 83.25% |
+| Uncommon | 5% | 11.25% |
+| Rare | 0.5% | 4.125% |
+| Ultra-rare | 0.2% | 1.375% |
+| Boss | 0.3% | – |
+
+These are Cobblemon's defaults (server admins can change them in `config/cobblemon/spawning/best-spawner-config.json`). **CJP doesn't change them.**
+
+### Tier is not rarity
+
+CJP's tiers measure strength, not rarity. The two are completely independent, which leads to some patterns worth knowing:
+
+- **Pseudo-legendary first stages are in early tiers but hard to find.** Dratini (Kanto tier 2), Larvitar (Johto tier 2), Gible (Sinnoh tier 2) and the rest can spawn early in their region, but mostly as rare or ultra-rare. Their final forms are in their region's last tier.
+- **Starters are early-tier and ultra-rare.** First-stage starters sit in their region's tiers 2 and 3, in Cobblemon's ultra-rare bucket.
+- **Strong doesn't mean rare.** Gyarados (Kanto tier 10), Machamp (Kanto tier 9) and Gardevoir (Hoenn tier 9) are common once you reach them.
+
+### How tiers and rarity interact
+
+1. Cobblemon rolls a rarity using the odds above. CJP doesn't affect this roll.
+2. Cobblemon collects the Pokémon in that rarity that fit the spot (biome, time, weather and so on). CJP removes the ones above your tier.
+3. If nothing is left, **that spawn attempt produces nothing**. It doesn't fall back to a different rarity.
+4. Otherwise one Pokémon is picked using Cobblemon's spawn weights. The [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools) adjust them; the optional weight scaling below can too.
+
+Two consequences:
+
+- At low tiers, a lot of rare and ultra-rare rolls come up empty, because most of what's in those buckets is still locked. Your rare odds get better as you unlock more, not because the odds change, but because more of each bucket becomes available.
+- Overall spawn density can be a bit lower at low tiers in biomes where most local species are locked.
+
+### Weight scaling: who's favored within a rarity
+
+**Off by default** (`doWeightScaling` in [`ucp-spawn.json`](#ucp-spawnjson)): unlocking a tier only adds Pokémon, and the odds of the ones you already had stay as Cobblemon set them. When it's on, once a rarity is rolled, CJP nudges which Pokémon in it gets picked, favoring Pokémon in your current tier:
+
+```
+weight multiplier = 2.0 − 0.2 × (tiers between the Pokémon and you), never below 0.15
+```
+
+| Pokémon's tier compared to yours | Multiplier |
+|---|---|
+| Same tier | × 2.0 |
+| 1 below | × 1.8 |
+| 2 below | × 1.6 |
+| 3 below | × 1.4 |
+| 4 below | × 1.2 |
+| 5 below | × 1.0 |
+| 6 below | × 0.8 |
+
+
+So at tier 8, a tier-8 Pokémon is 2.5 times as likely to be picked as a tier-2 Pokémon with the same base weight (× 2.0 against × 0.8). With the built-in leagues' 10 tiers, the 0.15 minimum is never reached.
+
+This only reorders Pokémon *within* the rolled rarity. It never makes a rare Pokémon common.
+
+---
+
+## 4. Wild Pokémon levels
+
+CJP replaces Cobblemon's level for every wild Pokémon it spawns (Cobblemon normally picks levels close to your strongest party member). The new level depends on the Pokémon's tier and your tier **in its region**, using that region's tier caps, for the player the spawn is for (see [Which player counts](#2-which-pokémon-can-spawn-for-you)):
+
+```
+boosted cap = Pokémon's tier cap + 0.25 × (your tier cap − Pokémon's tier cap)
+lowest      = 45% of boosted cap
+typical     = 75% of boosted cap
+highest     = 110% of boosted cap (never above 100)
+```
+
+Levels follow a triangle distribution: most land near the typical level and get less likely toward either end. Low-tier Pokémon get stronger as you progress, but always stay weaker than Pokémon from your own tier.
+
+Level ranges in Kanto with default settings (typical level in brackets), for some of its 10 tiers:
+
+| Your tier ↓ / Pokémon's tier → | 1 | 3 | 5 | 7 | 9 | 10 |
+|---|---|---|---|---|---|---|
+| **1** (cap 15) | 6–16 (11) | | | | | |
+| **3** (cap 24) | 7–18 (13) | 10–26 (18) | | | | |
+| **5** (cap 36) | 9–22 (15) | 12–29 (20) | 16–39 (27) | | | |
+| **7** (cap 47) | 10–25 (17) | 13–33 (23) | 17–42 (29) | 21–51 (35) | | |
+| **9** (cap 54) | 11–27 (19) | 14–35 (24) | 18–45 (31) | 22–53 (37) | 24–59 (41) | |
+| **10** (cap 100) | 16–39 (27) | 19–47 (32) | 23–57 (39) | 27–66 (45) | 29–72 (50) | 45–100 (75) |
+
+Tier 10 is the Elite Four and Champion's, so its cap is 100. Wild Pokémon in your own tier can be up to 10% above your level cap. You can still catch them, but they won't gain XP until your cap rises.
+
+While you work through a region, species from the regions you've finished also spawn at the current region's levels, and the [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools) decide how often each kind appears.
+
+---
+
+## 5. Level cap on your Pokémon
+
+Your level cap comes from **Radical Cobblemon Trainers**. Each league is an RCT trainer series, and RCT sets your cap to the level of the strongest Pokémon of the next trainer you have to beat, so it rises with every leader: 15 at the start of the built-in leagues. RCT stops your Pokémon gaining experience past it, and its trainers, gym leaders included, won't battle you while a party Pokémon is above it (unless the server sets RCT's `allowOverLeveling`).
+
+- With [two leagues at once](#two-leagues-at-once), CJP works out one cap from both leagues and hands it to RCT.
+- When you [move on to your next region](#moving-on-to-your-next-region), your cap starts over with that region's first leader.
+- Your cap is on the Trainer Card's Profile tab, and a Gym Challenge block names any party Pokémon above it.
+
+Each region's tier files also have a `levelCap`: that's what [wild levels](#4-wild-pokémon-levels) are based on. In the built-in leagues it matches the cap RCT gives you at that tier.
+
+---
+
+## 6. Configuration
+
+CJP creates two files in `config/ultimate-cobblemon-progression/`. If you have [Mod Menu](https://modrinth.com/mod/modmenu), you can also edit most options in-game; the spawn pool options (`doRegionPools` and the three pool weights) are only in the file. CJP writes each file back when it loads it, so options added in a newer version appear with their defaults, and your own values are kept.
+
+On a dedicated server, edit the **server's** files and restart it; the in-game screen only changes your own client's copy. In single player, changes from the in-game screen apply right away.
+
+### `ucp-spawn.json`
+
+| Option | Default | What it does |
+|---|---|---|
+| `doSpeciesBlocking` | `true` | Block wild Pokémon above the player's tier. |
+| `blockUnknownSpecies` | `true` | Block species that aren't in any region. |
+| `blockUnlistedTrainers` | `true` | Radical Cobblemon Trainers' wild trainers that no region's `wild_trainers.json` lists never spawn ([Wild trainers](#wild-trainers)). Off: they spawn for everyone, as without CJP. |
+| `doLevelScaling` | `true` | Replace wild levels with CJP's tier-based levels ([section 4](#4-wild-pokémon-levels)). |
+| `tierCapScaling` | `0.25` | How much of the gap between your cap and a lower-tier Pokémon's cap is added to its level. `0` = low-tier Pokémon never get stronger; `1` = they scale fully to your cap. |
+| `minLevelScaling` | `0.45` | Lowest wild level, as a fraction of the boosted cap. |
+| `avgLevelScaling` | `0.75` | Most likely wild level, as a fraction of the boosted cap. |
+| `maxLevelScaling` | `1.1` | Highest wild level, as a fraction of the boosted cap (still never above 100). |
+| `doWeightScaling` | `false` | Apply weight scaling within each rarity ([section 3](#weight-scaling-whos-favored-within-a-rarity)). Off, unlocking a tier only adds species. |
+| `weightCurrentTierBuff` | `2.0` | Multiplier for Pokémon in your own tier. |
+| `weightDecayPerTier` | `0.20` | How much the multiplier drops per tier of difference. |
+| `weightMinFactor` | `0.15` | The multiplier never goes below this. |
+| `doRegionPools` | `true` | While you work through a region, spawn from the three [spawn pools](#wild-pokémon-in-a-new-region-spawn-pools). Off: every species uses its own region's levels and weights. |
+| `regionPoolWeight` | `1.0` | Weight of the region in progress. |
+| `pastInCapPoolWeight` | `0.5` | Weight of finished regions' species within your cap, at the current region's levels. |
+| `pastFullPoolWeight` | `0.15` | Weight of finished regions' species at their full levels. |
+
+### `ucp-common.json`
+
+| Option | Default | What it does |
+|---|---|---|
+| `regionStarters` | `true` | You pick your starter after choosing where your journey starts, and only from that region's starters (plus your second region's, if you picked it first). Choosing where your journey starts opens the starter choice. |
+| `starterLevel` | `5` | The level starters come at, as in the original games, with the moves they know at that level. `0` keeps the level in Cobblemon's starter list (10). |
+| `giveTrainerCard` | `true` | Give every player a [Trainer Card](#trainer-card) on their first join. |
+| `gymVillageChance` | `0.3` | Share of newly generated villages (0 to 0.95) whose centre is a [gym](#gyms). `0` turns village gyms off. Takes effect the next time a world starts. |
+| `gymTeamLimit` | `false` | Difficulty option: you can bring no more Pokémon to a [gym](#gyms) battle than the leader has. |
+| `gymLegalityCheck` | `"off"` | Whether the Pokémon you bring to a [gym](#gyms) battle must be ones you could have by now (see `gymLegalityRule`). `"off"`: no check. `"warn"`: the leader names any that aren't when it accepts your challenge. `"block"`: the battle doesn't start while one is in your party. Your starter is always allowed. |
+| `gymLegalityRule` | `"region"` | What `gymLegalityCheck` allows. `"region"`: any Pokémon of a region you've opened, so the evolutions of what you catch are fine; a regional form counts as its own region's (an Alolan Raichu needs Alola). `"strict"`: only Pokémon of tiers you've unlocked, the ones you can meet in the wild now. Both also need the Pokémon at or below your level cap. |
+| `gymDifficulty` | `"player_choice"` | [Gym difficulty](#gym-difficulty): `"player_choice"` lets each player pick Normal or Hard leaders on their Trainer Card and change it any time; `"normal"` or `"hard"` sets it for everyone. |
+| `allowTwoLeagues` | `true` | Players may pick another league, with its own gym leaders, as their second region and work through both side by side ([Two leagues at once](#two-leagues-at-once)). Off: the second region can only be one without gyms. Players who already picked a league keep it. |
+| `twoLeagueCap` | `"average"` | With [two leagues at once](#two-leagues-at-once): how the level cap follows both leagues. `"average"`: the average of the two leagues' caps, rounded up. `"lowest"`: the lower of the two, so you keep both leagues level. |
+| `catchWholeTier` | `false` | Difficulty option: to reach a region's next tier, you also have to catch every obtainable Pokémon of your current tier there. Gyms won't summon a league's next leader until you have, and your extra starting region waits at its tier until it's caught. See [Catch every Pokémon](#catch-every-pokémon-optional). |
+
+---
+
+## 7. Commands
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/trainerlevel get` | Everyone | Lists every region: its tier and what's needed next, which one is your **current region**, and for a locked one why it's locked (e.g. "travel here after completing Kanto"). |
+| `/trainerlevel card` | Everyone | Gives you a new [Trainer Card](#trainer-card) if you don't have one. |
+| `/trainerlevel region next <region>` | Everyone | Picks the region your journey continues in, once your current region is complete. Same as picking it on the Trainer Card. |
+| `/trainerlevel region choose <region>` | Everyone | Picks your extra starting region (once). Only regions that aren't open yet can be picked. |
+| `/trainerlevel region reset <player>` | Operator (level 2) | Clears a player's extra starting region choice. It doesn't touch their home region or the regions they travelled to: those picks can't be undone by command. |
+| `/trainerlevel difficulty [normal\|hard]` | Everyone | Shows your [gym difficulty](#gym-difficulty), or changes it (when the server lets players choose). Same as the Trainer Card's Road tab. |
+
+Progress comes from the [journey advancements](#advancements-the-pokémon-journey-tab), so operators change a player's progress with `/advancement grant` and `/advancement revoke`.
+
+---
+
+## 8. Regions and leagues in detail
 
 ### Region files
 
@@ -364,7 +281,7 @@ regions/kanto/tier_2.json
 | `completedBy` | No | Advancement that completes the region. Without it, the region is complete once its last tier is unlocked. |
 | `startChoice` | No (default false) | Lets players pick this region as their extra starting region (see below). Ignored on the first region, which is always open, and on regions with a `series`. |
 | `series` | No | The Radical Cobblemon Trainers series for this region's trainers, e.g. `"kanto"`. A region with a series is a **league region**: it can be picked as where a player's journey starts, or where it goes next (see below). |
-| `formAspects` | No | Cobblemon aspects that mark a Pokémon as this region's [regional form](#regional-forms), e.g. `["alolan", "region-bias-alola"]`. A form with one of them belongs to this region. A form the tier files don't list takes its species' tier number here (capped at the last tier). `region-bias-*` aspects mark Pokémon that always evolve into this region's forms, which never spawn in region mode. If two regions list the same aspect, the earlier one keeps it. |
+| `formAspects` | No | Cobblemon aspects that mark a Pokémon as this region's [regional form](#regional-forms), e.g. `["alolan", "region-bias-alola"]`. A form with one of them belongs to this region. A form the tier files don't list takes its species' tier number here (capped at the last tier). `region-bias-*` aspects mark Pokémon that always evolve into this region's forms, which never spawn. If two regions list the same aspect, the earlier one keeps it. |
 
 A region can also have a `wild_trainers.json`, listing the Radical Cobblemon Trainers trainers that spawn on their own in that region (see [Wild trainers](#wild-trainers)). Each entry is one trainer: an RCT trainer id, or a list of ids for the versions of the same trainer (its rematches, or a rival's copies for each starter), which the Trainer Card counts once:
 
@@ -379,7 +296,7 @@ A region can also have a `wild_trainers.json`, listing the Radical Cobblemon Tra
 
 ### Wild trainers
 
-Besides the leaders CJP's gyms summon, Radical Cobblemon Trainers spawns ordinary trainers around players. In region mode:
+Besides the leaders CJP's gyms summon, Radical Cobblemon Trainers spawns ordinary trainers around players. With CJP:
 
 - **A wild trainer only spawns for you if its region is open for you**: your journey's regions and your extra starting region, finished ones included. None spawn before you pick where your journey starts.
 - **Trainers no region lists never spawn** (the built-in data leaves out Pokémon Unbound's, from Borrius). Turn that off with `blockUnlistedTrainers` in `ucp-spawn.json`.
@@ -454,7 +371,7 @@ Only the region you pick opens. Everything you'd already opened stays open, and 
 
 The pick is permanent and there's no command to undo it, since it also switches your Radical Cobblemon Trainers series. On the Trainer Card, the Road and trainer counts for a finished region still show its trainers as beaten after you switch series, because CJP counts every trainer of an unlocked tier as beaten.
 
-Since CJP decides your series in region mode, RCT's **Trainer Association** NPC doesn't spawn while region mode is on: it would let you join another series, or switch to RCT's freeroam (level cap 100) after finishing a league, and skip past your journey. Without region mode, RCT's own `spawnTrainerAssociation` setting applies.
+Since CJP decides your series, RCT's **Trainer Association** NPC doesn't spawn while any region data is loaded: it would let you join another series, or switch to RCT's freeroam (level cap 100) after finishing a league, and skip past your journey. Without region data, RCT's own `spawnTrainerAssociation` setting applies.
 
 ### Catch every Pokémon (optional)
 
@@ -490,7 +407,7 @@ Right after a Kanto Champion travels to Sinnoh, with the built-in data and defau
 | Kanto tier 10 (Dragonite, Snorlax, …) | full only, until Sinnoh tier 10 | 45–100 (75) | × 0.15 |
 | Johto to Paldea | | can't spawn (not on your journey) | |
 
-After Roark (Sinnoh tier 2, cap 22), Sinnoh's tier 1 rises to 7–18 and its tier 2 opens; Kanto's tier 1 rises with it (7–18) and Kanto's tier 2 joins the within-cap pool at 9–24. Each badge after that does the same for the next tier, until Kanto's tier 10 joins the within-cap pool at Sinnoh tier 10. "Within your cap" compares tier numbers (Kanto tier 3 joins at Sinnoh tier 3), which lines up because both leagues have 10 tiers. Weights only compare species that can spawn at the same spot and rarity, so how often you meet each pool also depends on how many of its species live in that biome. Cobblemon still decides where each species spawns (biome, time, rarity), so Pokémon from every open region mix in the same world. Wild levels use the nearest player within 128 blocks.
+After Roark (Sinnoh tier 2, cap 22), Sinnoh's tier 1 rises to 7–18 and its tier 2 opens; Kanto's tier 1 rises with it (7–18) and Kanto's tier 2 joins the within-cap pool at 9–24. Each badge after that does the same for the next tier, until Kanto's tier 10 joins the within-cap pool at Sinnoh tier 10. "Within your cap" compares tier numbers (Kanto tier 3 joins at Sinnoh tier 3), which lines up because both leagues have 10 tiers. Weights only compare species that can spawn at the same spot and rarity, so how often you meet each pool also depends on how many of its species live in that biome. Cobblemon still decides where each species spawns (biome, time, rarity), so Pokémon from every open region mix in the same world. Wild levels follow the player the spawn is for, as in [section 4](#4-wild-pokémon-levels).
 
 ### Picking a second starting region
 
@@ -500,11 +417,11 @@ Each player can open **one** second region alongside their home region: either a
 /trainerlevel region choose <region>
 ```
 
-Players are reminded on joining and in `/trainerlevel get` until they pick. The choice is permanent; an operator can clear it with `/trainerlevel region reset <player>`.
+Players hear about it when their journey starts, and `/trainerlevel get` lists the choices until they pick. The choice is permanent; an operator can clear it with `/trainerlevel region reset <player>`.
 
 Picking a region without gyms only opens it. Its tiers still unlock through their own requirements, so a chosen region grows with whatever its tier files ask for. The built-in data ties the other regions to the badges of whichever league you're in, through hidden [badge milestones](#badge-milestones): tier 2 needs your 1st badge in any league, tier 3 your 2nd, …, tier 10 becoming Champion of any league. While it's unfinished, the extra region's Pokémon spawn as part of the [new region pool](#wild-pokémon-in-a-new-region-spawn-pools).
 
-`tier_N.json` files use the same format as [custom tiers](#7-custom-tiers-datapacks): `levelCap`, `species`, and `requirements` (usually `advancements`), plus an optional `trainers` list for [gyms](#gyms). Tiers must be numbered 1, 2, 3… with no gaps, and tier 1 normally has no requirements. A species belongs to the first region that lists it, and so do its forms, except [regional forms](#regional-forms). A regional form is listed as the species id and its aspect, e.g. `"cobblemon:rattata alolan"`, with more aspects when several forms share one (`"cobblemon:tauros paldean blaze-breed"`).
+`tier_N.json` files use the format in [Region files](#region-files): `levelCap`, `species`, and `requirements` (usually `advancements`), plus an optional `trainers` list for [gyms](#gyms). Tiers must be numbered 1, 2, 3… with no gaps, and tier 1 normally has no requirements. A species belongs to the first region that lists it, and so do its forms, except [regional forms](#regional-forms). A regional form is listed as the species id and its aspect, e.g. `"cobblemon:rattata alolan"`, with more aspects when several forms share one (`"cobblemon:tauros paldean blaze-breed"`).
 
 `scripts/generate-region-tiers.py` (Python 3) builds the tier files from Cobblemon's regional Pokédexes, splitting the species into equal-sized tiers by Base Stat Total, weakest first. It keeps each tier's `trainers` list, and its level cap and requirements unless you pass new ones, so re-sorting a region's species is one command:
 
@@ -518,7 +435,7 @@ The built-in regions' requirements are set by `scripts/generate-league-advanceme
 
 ### The built-in leagues
 
-When Radical Cobblemon Trainers is installed, CJP turns on a built-in datapack, **CJP Kanto, Sinnoh & Galar Leagues**, in every world. It contains:
+CJP turns on a built-in datapack, **CJP Kanto, Sinnoh & Galar Leagues**, in every world. It contains:
 
 - a 10-tier **Kanto**, with each tier after the first unlocked by one of its gym leaders, and the Champion completing it;
 - Kanto's RCT trainers: the 8 leaders (Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine and Giovanni), the Elite Four (either Agatha counts) and the Champion, with FireRed/LeafGreen-style teams (Koga's are 7 levels lower, so the level cap rises in two steps between Erika and Sabrina instead of one), in a `kanto` series, and their natural spawning turned off so they only appear in gyms;
@@ -623,7 +540,7 @@ Each region's species are split into its 10 tiers by Base Stat Total, weakest fi
 
 Players can start in either league and travel to the other once they're Champion. Taking Sinnoh's trainers into the `sinnoh` series removes them from RCT's own `bdsp` series in that world, the same way Kanto's trainers leave `radicalred`.
 
-It's an ordinary datapack, so it shows in `/datapack list` as `ultimate-cobblemon-progression:kanto_league` (the id is kept from before Sinnoh was added). Turn it off with `/datapack disable "ultimate-cobblemon-progression:kanto_league"`, or untick it when creating a world, to use your own region data or the trainer-level ladder instead. Your own datapacks load after it, so they can override any of its files. Without RCT installed it isn't offered at all.
+It's an ordinary datapack, so it shows in `/datapack list` as `ultimate-cobblemon-progression:kanto_league` (the id is kept from before Sinnoh was added). Turn it off with `/datapack disable "ultimate-cobblemon-progression:kanto_league"`, or untick it when creating a world, to use your own region data instead. Your own datapacks load after it, so they can override any of its files. With no region data at all, CJP does nothing in that world: the server log warns about it, and the Trainer Card and `/trainerlevel get` say so.
 
 For good-looking leaders, players can add the [RCT Trainer Textures Plus](https://modrinth.com/resourcepack/rct-trainer-textures-plus) resource pack, which replaces RCT's skins for every trainer in the league.
 
@@ -689,7 +606,7 @@ Gyms give each step of a region a place to go. A gym is a building with a **Gym 
 }
 ```
 
-Each entry is a Radical Cobblemon Trainers trainer id. A nested list means "any one of these": beating either Agatha counts, and the first one is summoned. `trainers` only picks who appears. The tier still unlocks through its `requirements`, as before. Gyms need Radical Cobblemon Trainers installed.
+Each entry is a Radical Cobblemon Trainers trainer id. A nested list means "any one of these": beating either Agatha counts, and the first one is summoned. `trainers` only picks who appears. The tier still unlocks through its `requirements`, as before.
 
 **One leader at a time.** A gym holds one leader for one challenger. While it's taken, other players are told who is battling and must wait. The leader leaves, and the gym is free again, when:
 
@@ -702,10 +619,10 @@ Each entry is a Radical Cobblemon Trainers trainer id. A nested list means "any 
 **Team limit (optional).** With `gymTeamLimit` on in `ucp-common.json`, you can bring no more Pokémon to a gym battle than the leader has: Brock has 2, so you can bring at most 2. The leader says so when it accepts your challenge. If your party is bigger, the battle doesn't start, and you're told how many to put in the PC. Every Pokémon in your party counts, fainted ones included. It applies to every trainer a Gym Challenge block summons, the Elite Four and Champion included.
 
 **Unlocked Pokémon only (optional).** Eggs, trades, fossils and other mods can give you a Pokémon from a region, or a tier, you haven't unlocked yet. With `gymLegalityCheck` set to `"block"` in `ucp-common.json`, a gym leader won't battle you while one is in your party: it names them when it accepts your challenge, and again if you talk to the leader with them still in your party, and the battle doesn't start until they're in the PC. `"warn"` only names them. What's allowed depends on `gymLegalityRule`:
-- `"region"` (the default): any Pokémon of a region you've opened (your home region, the regions you've travelled to and your second region), so you can evolve what you catch and bring it along. A regional form counts as its own region's: a Kanto Pikachu evolved into an Alolan Raichu needs Alola. Without region mode, a Pokémon is allowed when it, or a Pokémon it evolved from, is from a tier you've unlocked.
+- `"region"` (the default): any Pokémon of a region you've opened (your home region, the regions you've travelled to and your second region), so you can evolve what you catch and bring it along. A regional form counts as its own region's: a Kanto Pikachu evolved into an Alolan Raichu needs Alola.
 - `"strict"`: only Pokémon of tiers you've unlocked, the ones you can meet in the wild now. Evolving a Pokémon into one of a later tier keeps it out until you unlock that tier.
 
-Under both, the Pokémon must also be at or below your level cap. Your starter is always allowed, from whichever region you picked it, and so are Pokémon without a region or tier. Rematches aren't checked, since they don't change your progress.
+Under both, the Pokémon must also be at or below your level cap. Your starter is always allowed, from whichever region you picked it, and so are Pokémon without a region. Rematches aren't checked, since they don't change your progress.
 
 ### Gym difficulty
 
@@ -736,15 +653,15 @@ A region whose leaders have no Hard versions (a datapack's own region, say) alwa
 
 ## Trainer Card
 
-Every player gets a **Trainer Card** the first time they join (turn this off with `giveTrainerCard`). Using it opens a Pokédex-style screen, worked out fresh by the server each time. The first time, it asks where your journey starts ([see above](#choosing-where-your-journey-starts)), and each time you complete a region it asks where your journey goes next ([see above](#moving-on-to-your-next-region)); **Not now** skips that question until the card is opened again. Every pick asks you to confirm first. Once your journey has started, it also asks you to [choose your challenge](#gym-difficulty) once: Normal or Hard gym leaders. Otherwise the card has five tabs (four without Radical Cobblemon Trainers):
+Every player gets a **Trainer Card** the first time they join (turn this off with `giveTrainerCard`). Using it opens a Pokédex-style screen, worked out fresh by the server each time. The first time, it asks where your journey starts ([see above](#choosing-where-your-journey-starts)), and each time you complete a region it asks where your journey goes next ([see above](#moving-on-to-your-next-region)); **Not now** skips that question until the card is opened again. Every pick asks you to confirm first. Once your journey has started, it also asks you to [choose your challenge](#gym-difficulty) once: Normal or Hard gym leaders. Otherwise the card has five tabs (four when none of your open regions lists wild trainers):
 
-- **Profile:** your current region (the one your journey is in) and tier, your level cap (Radical Cobblemon Trainers' cap when it's installed, otherwise the tier's), trainers beaten, Pokédex counts, and your next challenge. Between regions, it reminds you to choose where your journey goes next.
+- **Profile:** your current region (the one your journey is in) and tier, your level cap (Radical Cobblemon Trainers' cap), trainers beaten, Pokédex counts, and your next challenge. Between regions, it reminds you to choose where your journey goes next.
 - **Road:** your gym difficulty, with a button to switch it, then every trainer the region's tiers list, in order, marked ✔ beaten, ▶ next or • later, with the tier each one unlocks and the level of its strongest Pokémon (on your difficulty). Trainers of tiers you've unlocked always count as beaten, and the ones you beat on Hard are tagged **HARD**.
 - **Trainers:** the [wild trainers](#wild-trainers) of each open region, weakest first, marked ✔ beaten or • not yet, with the level of each one's strongest Pokémon (a range, like Lv 12–48, for a trainer with rematches) and how many of the region's you've beaten. A trainer counts once, whichever of its versions you beat. **Hide beaten** leaves only the ones still to beat, and clicking a region's header folds its list away. Only wins since this tab was added count.
 - **Regions:** where you stand in every region: complete, a progress bar for the tier you're on, or locked. Until you've picked your [extra starting region](#picking-a-second-starting-region), this tab also has a **Pick** button on each one that isn't open yet (and the tab is marked **!**).
 - **Wild Pokémon:** every species that can currently spawn for you, per open region (Pokémon Cobblemon spawns and what they evolve into: the same ones Catch Every Pokémon asks for, so legendaries and Pokémon only another mod gives, like Kubfu, aren't listed), with Cobblemon's caught/seen marker from your Pokédex and how many the next tier adds. Hover a species for its number and types.
 
-Without region data, the card shows Profile (trainer level, level cap, what you need for the next level) and Wild Pokémon only. The screen uses Cobblemon's own Pokédex art, loaded from the installed Cobblemon.
+Without region data, the card doesn't open: it says the leagues datapack is off. The screen uses Cobblemon's own Pokédex art, loaded from the installed Cobblemon.
 
 Lost your card? `/trainerlevel card` gives you a new one if you don't have one. It's also in the creative Tools & Utilities tab.
 

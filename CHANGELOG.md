@@ -1,3 +1,13 @@
+# Unreleased
+
+## Changes
+- **CJP is now only about leagues.** The original trainer-level ladder ("classic mode") is gone: the 7 Pokédex-based tiers, automatic level-ups from seeing and catching species, CJP's own level cap and candy blocking, and the "Trainer Level" version of the Trainer Card. CJP's regions and leagues were already how it's meant to be played, and the ladder only ran without them.
+- **Radical Cobblemon Trainers is now required.** The leagues need it, so Fabric now asks for it on startup instead of CJP quietly falling back to the ladder. Its own requirements (RCT API, Architectury API and Forge Config API Port) come with it.
+- **Without region data, CJP does nothing.** If the built-in "CJP Kanto, Sinnoh & Galar Leagues" datapack is turned off and no other regions are loaded, the server log warns about it, and the Trainer Card and `/trainerlevel get` say so.
+- **No more "pick a second region" reminder every time you join.** Players are told about the optional second region once, when their journey starts, and the Trainer Card's Regions tab still offers it. Reminders for choices your journey is waiting on (where it starts, where it goes next) stay.
+- Removed: the `doLevelCap` and `doDexProgression` settings (Enable Level Cap and Enable Dex Progression on the Mod Menu screen), the `/trainerlevel set` and `/trainerlevel promote` commands, the `data/ultimate-cobblemon-progression/tiers/` datapack files, and the public `UCPApi` class with `TierDefinition`. Use `/advancement grant` and `/advancement revoke` to change a player's progress.
+- Worlds that used the ladder keep their other data, but their players' trainer levels are dropped the next time they're saved.
+
 # CJP 2.10.2
 
 ## Changes

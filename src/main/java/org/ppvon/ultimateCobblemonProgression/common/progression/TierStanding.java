@@ -2,25 +2,21 @@ package org.ppvon.ultimateCobblemonProgression.common.progression;
 
 import com.cobblemon.mod.common.pokemon.Species;
 import net.minecraft.server.level.ServerPlayer;
-import org.ppvon.ultimateCobblemonProgression.api.UCPApi;
-import org.ppvon.ultimateCobblemonProgression.common.component.TrainerLevelComponents;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionDef;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionProgress;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionProgressTracker;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionRegistry;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionSpecies;
 import org.ppvon.ultimateCobblemonProgression.common.regions.TierEntry;
-import org.ppvon.ultimateCobblemonProgression.common.tiers.TierRegistry;
 import org.ppvon.ultimateCobblemonProgression.config.ConfigLoader;
 
 import java.util.Collection;
 import java.util.List;
 
 /**
- * Where a species sits relative to a player, in whichever progression mode is active:
- * the global tier ladder (tier files + trainer level), or region mode (one ladder per region).
+ * Where a species sits relative to a player: measured against the region it belongs to (one tier ladder per region).
  *
- * <p>In region mode, while the player is working through a region, a species can spawn from up to three
+ * <p>While the player is working through a region, a species can spawn from up to three
  * <b>spawn pools</b>, each with its own levels and weight:
  * <ul>
  *   <li>{@link Pool.Kind#REGION}: species of a region still in progress (the current one, or the extra starting
@@ -38,8 +34,6 @@ import java.util.List;
  * @param pools   the pools the species spawns from, never empty
  */
 public record TierStanding(boolean allowed, List<Pool> pools) {
-    private static final int DEFAULT_CAP = 100;
-
     /**
      * One pool a species spawns from.
      *
@@ -52,29 +46,27 @@ public record TierStanding(boolean allowed, List<Pool> pools) {
         public enum Kind { REGION, PAST_IN_CAP, PAST_FULL }
     }
 
-    /** The species' first pool: its own region (or tier ladder), or a completed region at its full levels. */
+    /** The species' first pool: its own region, or a completed region at its full levels. */
     public Pool primary() {
         return pools.get(0);
     }
 
-    /** Whether any tier data is loaded at all; without it, UCP leaves spawning alone. */
+    /** Whether any region data is loaded at all; without it, CJP leaves spawning alone. */
     public static boolean hasTierData() {
-        return RegionRegistry.isActive() || TierRegistry.maxTier() > 0;
+        return RegionRegistry.isActive();
     }
 
-    /** Whether the species has a tier (in region mode: belongs to a region). */
+    /** Whether the species has a tier, that is, belongs to a region. */
     public static boolean isKnown(Species species) {
         return isKnown(species, List.of());
     }
 
     /**
-     * Whether a Pokémon of this species with these aspects has a tier. In region mode its regional form (e.g.
-     * "alolan") can belong to a region even when its species doesn't.
+     * Whether a Pokémon of this species with these aspects has a tier. Its regional form (e.g. "alolan") can belong to
+     * a region even when its species doesn't.
      */
     public static boolean isKnown(Species species, Collection<String> aspects) {
-        return RegionRegistry.isActive()
-                ? RegionSpecies.entry(species, aspects) != null
-                : UCPApi.getTier(species) > 0;
+        return RegionRegistry.isActive() && RegionSpecies.entry(species, aspects) != null;
     }
 
     /** Only valid for species where {@link #isKnown} is true. */
@@ -83,19 +75,12 @@ public record TierStanding(boolean allowed, List<Pool> pools) {
     }
 
     /**
-     * Where a Pokémon of this species with these aspects stands: in region mode, a regional form is measured against
-     * its own region and tier (see {@link RegionSpecies#entry}). Only valid when {@link #isKnown} is true for them.
+     * Where a Pokémon of this species with these aspects stands: a regional form is measured against its own region and
+     * tier (see {@link RegionSpecies#entry}). Only valid when {@link #isKnown} is true for them.
      */
     public static TierStanding of(ServerPlayer player, Species species, Collection<String> aspects) {
-        if (!RegionRegistry.isActive()) return ofTiers(player, species);
         TierEntry entry = RegionSpecies.entry(species, aspects);
         return ofRegion(player, entry.region(), entry.tier());
-    }
-
-    private static TierStanding ofTiers(ServerPlayer player, Species species) {
-        int speciesTier = UCPApi.getTier(species);
-        int playerTier = Math.max(0, TrainerLevelComponents.KEY.get(player).getLevel());
-        return single(speciesTier <= playerTier, tierCap(speciesTier), tierCap(playerTier), playerTier - speciesTier);
     }
 
     private static TierStanding ofRegion(ServerPlayer player, int region, int speciesTier) {
@@ -133,9 +118,5 @@ public record TierStanding(boolean allowed, List<Pool> pools) {
 
     private static TierStanding single(boolean allowed, int speciesCap, int playerCap, int tierGap) {
         return new TierStanding(allowed, List.of(new Pool(Pool.Kind.REGION, speciesCap, playerCap, tierGap, 1.0)));
-    }
-
-    private static int tierCap(int tier) {
-        return TierRegistry.get(tier).map(t -> t.levelCap).orElse(DEFAULT_CAP);
     }
 }

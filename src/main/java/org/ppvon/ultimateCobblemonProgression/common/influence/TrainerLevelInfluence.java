@@ -38,13 +38,11 @@ import java.util.function.Supplier;
  * Influence that affects spawnability, weight, and level of spawned pokemon
  *
  * Spawnability:
- *  This mod has a "trainer level" component saved to a player that maps to
- *  a "tier" defined in data.  This tier defines a list of pokemon that are
- *  allowed to spawn if a trainer is at least that tier.  If a species is not
- *  found in a tier, by default the spawn is still blocked, but can be configured
- *  with BLOCK_UNKNOWN_SPECIES.  In region mode, each region has its own tier
- *  ladder instead (see {@link TierStanding}), and a regional form follows its
- *  own region's ladder instead of its species' (see {@link RegionalForms}).
+ *  Each region has its own tier ladder, defined in data (see {@link TierStanding}).
+ *  A species may spawn for a player who has reached its tier in its region; a
+ *  regional form follows its own region's ladder instead of its species' (see
+ *  {@link RegionalForms}).  If a species is in no region, by default the spawn is
+ *  still blocked, but can be configured with BLOCK_UNKNOWN_SPECIES.
  *
  * Weight:
  *  Pokemon in the same tier as the player get a buff to their weight via
@@ -79,7 +77,7 @@ import java.util.function.Supplier;
  *    This means lower tier pokemon will still stay lower level than higher tier
  *    pokemon, but will not be level 5-16 forever.
  *
- *  Spawn pools (region mode):
+ *  Spawn pools:
  *   While a player works through a region, species of completed regions spawn from two
  *   pools: at the current region's levels (when their tier is within the player's tier
  *   there) and at their own full levels. Each pool has its own weight multiplier; a

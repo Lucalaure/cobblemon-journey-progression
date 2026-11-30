@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import org.ppvon.ultimateCobblemonProgression.UltimateCobblemonProgression;
 import org.ppvon.ultimateCobblemonProgression.common.gym.GymDifficulty;
 import org.ppvon.ultimateCobblemonProgression.common.regions.RegionCommands;
+import org.ppvon.ultimateCobblemonProgression.common.regions.RegionRegistry;
 import org.ppvon.ultimateCobblemonProgression.config.ConfigLoader;
 
 import static org.ppvon.ultimateCobblemonProgression.UltimateCobblemonProgression.MOD_ID;
@@ -72,6 +73,10 @@ public final class TrainerCard {
 
     /** Shows the player their card. */
     public static void open(ServerPlayer player) {
+        if (!RegionRegistry.isActive()) {
+            player.displayClientMessage(Component.literal(RegionCommands.NO_LEAGUES).withStyle(ChatFormatting.RED), false);
+            return;
+        }
         try {
             ServerPlayNetworking.send(player, new TrainerCardPayload(TrainerCardDataBuilder.build(player)));
         } catch (RuntimeException e) {
