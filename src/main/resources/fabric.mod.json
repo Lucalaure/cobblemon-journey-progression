@@ -8,7 +8,14 @@
     "Lucalaure",
     "ppVon"
   ],
-  "license": "MIT License",
+  "contact": {
+    "homepage": "https://github.com/Lucalaure/cobblemon-journey-progression",
+    "sources": "https://github.com/Lucalaure/cobblemon-journey-progression"
+  },
+  "license": [
+    "MIT",
+    "LGPL-3.0-only"
+  ],
   "icon": "icon.png",
   "environment": "*",
   "custom": {

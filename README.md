@@ -4,7 +4,7 @@
 
 A Fabric side-mod for **Cobblemon** that turns the game into a region-by-region Pokémon journey. Start in a region, find its gyms in villages, beat its leaders, and unlock its Pokémon tier by tier: what spawns, how strong it is, and how far your team can level all grow with your progress.
 
-**Requires Cobblemon 1.8** (Minecraft 1.21.1, Fabric). Latest release: [2.10.2](https://github.com/Lucalaure/cobblemon-journey-progression/releases/latest).
+**Requires Cobblemon 1.8** (Minecraft 1.21.1, Fabric). Latest release: [3.0.0](https://github.com/Lucalaure/cobblemon-journey-progression/releases/latest).
 
 ![A gym at the centre of a village](docs/images/village-gym.webp)
 
@@ -166,7 +166,7 @@ The full list is in [Configuration](docs/how-it-works.md#6-configuration).
 
 - Based on **[Ultimate Cobblemon Progression](https://github.com/ppVon/ultimate-cobblemon-progression)** by ppVon (MIT), which this project continues independently.
 - Gym buildings adapted from **[Radical Gyms & Structures](https://modrinth.com/datapack/radical-gyms-cobblemon)** by JayOnline (MIT). Its notice is in [`src/main/resources/licenses/`](src/main/resources/licenses/).
-- Trainers and battles by **[Radical Cobblemon Trainers](https://modrinth.com/mod/rctmod)**. The Trainer Card uses Cobblemon's own Pokédex art, loaded from your Cobblemon install.
+- Trainers and battles by **[Radical Cobblemon Trainers](https://modrinth.com/mod/rctmod)** by HDainester. The built-in leagues adapt some of RCT's trainer, spawn and loot files, which stay under RCT's license (LGPL-3.0); its notice is in [`src/main/resources/licenses/`](src/main/resources/licenses/). The Trainer Card uses Cobblemon's own Pokédex art, loaded from your Cobblemon install.
 - Kanto's wild trainer teams come from **[pret's FireRed decompilation](https://github.com/pret/pokefirered)**.
 
 ## Building
