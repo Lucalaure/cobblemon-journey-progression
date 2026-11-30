@@ -68,7 +68,7 @@ public final class RegionCommands {
             out.append(CommonComponents.NEW_LINE)
                     .append(Component.literal("Gym leaders: " + GymDifficulty.of(player).title).withStyle(ChatFormatting.AQUA));
         }
-        Component prompt = startChoicePrompt(player);
+        Component prompt = startChoicePrompt(player, true);
         if (prompt != null) out.append(CommonComponents.NEW_LINE).append(prompt);
         return out;
     }
