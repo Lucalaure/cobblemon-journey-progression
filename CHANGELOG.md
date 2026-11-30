@@ -1,3 +1,8 @@
+# Unreleased
+
+## Fixes
+- **CobbleFurnies is now required.** Village gyms only generate with it, since their buildings use its furniture, and the Gym Challenge block has no recipe, so without it there was no way to battle a gym leader in survival. Fabric now asks for it on startup, like Radical Cobblemon Trainers. It needs Athena.
+
 # CJP 3.0.0
 
 ## Changes
