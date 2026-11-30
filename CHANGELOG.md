@@ -1,4 +1,4 @@
-# Unreleased
+# CJP 3.0.0
 
 ## Changes
 - **CJP is now only about leagues.** The original trainer-level ladder ("classic mode") is gone: the 7 Pokédex-based tiers, automatic level-ups from seeing and catching species, CJP's own level cap and candy blocking, and the "Trainer Level" version of the Trainer Card. CJP's regions and leagues were already how it's meant to be played, and the ladder only ran without them.
@@ -7,6 +7,9 @@
 - **No more "pick a second region" reminder every time you join.** Players are told about the optional second region once, when their journey starts, and the Trainer Card's Regions tab still offers it. Reminders for choices your journey is waiting on (where it starts, where it goes next) stay.
 - Removed: the `doLevelCap` and `doDexProgression` settings (Enable Level Cap and Enable Dex Progression on the Mod Menu screen), the `/trainerlevel set` and `/trainerlevel promote` commands, the `data/ultimate-cobblemon-progression/tiers/` datapack files, and the public `UCPApi` class with `TierDefinition`. Use `/advancement grant` and `/advancement revoke` to change a player's progress.
 - Worlds that used the ladder keep their other data, but their players' trainer levels are dropped the next time they're saved.
+- The project moved to [Lucalaure/cobblemon-journey-progression](https://github.com/Lucalaure/cobblemon-journey-progression); old links redirect there. Mod Menu now links to it.
+- The jar now includes the license notice for the Radical Cobblemon Trainers files the built-in leagues adapt (LGPL-3.0, RCT's license).
+- Internal: the code moved to the `com.lucalaure.cjp` package. The mod id, configs, datapacks and saved data don't change, so existing worlds keep working.
 
 # CJP 2.10.2
 

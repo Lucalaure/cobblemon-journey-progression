@@ -24,3 +24,8 @@ SOFTWARE.
 Gym buildings in src/main/resources/data/ultimate-cobblemon-progression/structure/
 are adapted from Radical Gyms & Structures by JayOnline, under the MIT License; see
 src/main/resources/licenses/radical-gyms-and-structures.txt.
+
+Files in src/main/resources/resourcepacks/kanto_league/data/rctmod/ that replace files of
+Radical Cobblemon Trainers by HDainester are adapted from it and stay under its license, the
+GNU Lesser General Public License version 3; see
+src/main/resources/licenses/radical-cobblemon-trainers.txt.
